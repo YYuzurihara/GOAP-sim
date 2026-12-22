@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>リバー便 | GOAP 配送シミュレーター</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <div class="brand"><canvas width="42" height="30" data-art="logo"></canvas><h1>リバー便</h1><span class="subtitle">GOAP 配送シミュレーター</span></div>
+    <div class="toolbar">
+      <button class="iconBtn" id="sound" aria-label="効果音をオン" title="効果音をオン"><i data-i="mute"></i></button>
+      <button id="how"><i data-i="help"></i>遊び方</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="left">
+    <section id="scene" class="panel" aria-label="配送マップと再生操作">
+      <div class="map">
+        <canvas id="world" width="512" height="320" aria-label="配達員は左下から倉庫へ。中央の橋か南の浅瀬を渡り、右上の拠点に向かいます。"></canvas>
+        <div class="hud"><span id="status">スタート前</span><span id="timer"><i data-i="clock"></i><time>00:00</time></span></div>
+        <button id="expand" class="iconBtn" title="マップを拡大" aria-label="マップを拡大"><i data-i="expand"></i></button>
+        <span class="mapTag depot">倉庫</span>
+        <span class="mapTag base">拠点</span>
+        <span class="mapTag wood">木材</span>
+        <span class="mapTag shallow">浅瀬</span>
+        <div id="notice" role="status" hidden></div>
+        <div id="result" hidden><div><i data-i="check"></i>配送完了！</div><span></span></div>
+      </div>
+      <div class="controls">
+        <button id="play" class="primary"><i data-i="play"></i>スタート</button>
+        <button id="reset" class="iconBtn" title="最初からやり直す" aria-label="リセット"><i data-i="reset"></i></button>
+        <div class="speed" role="group" aria-label="再生速度">
+          <button data-speed="1" aria-pressed="true">1×</button>
+          <button data-speed="2" aria-pressed="false">2×</button>
+          <button data-speed="4" aria-pressed="false">4×</button>
+        </div>
+        <button id="route" role="switch" aria-checked="true"><i data-i="path"></i>経路表示<span class="switch"></span></button>
+      </div>
+    </section>
+    <section class="panel interventions">
+      <div class="heading"><h2><i data-i="bolt"></i>環境に介入</h2><span id="instructions">マップに変化を起こして計画を変えよう</span></div>
+      <div class="tools">
+        <button data-tool="bridge"><canvas data-art="bridge" width="32" height="28"></canvas><span>橋を壊す</span></button>
+        <button data-tool="cargo"><canvas data-art="cargo" width="32" height="28"></canvas><span>物資を移動</span></button>
+        <button data-tool="block"><canvas data-art="block" width="32" height="28"></canvas><span>通行止め</span></button>
+        <button data-tool="enemy"><canvas data-art="enemy" width="32" height="28"></canvas><span>敵を配置</span></button>
+      </div>
+    </section>
+  </div>
+  <aside>
+    <section class="panel planner">
+      <div class="heading"><h2><i data-i="steps"></i>行動プラン</h2><div class="counter"><i data-i="refresh"></i>再計画 <strong id="changes">0</strong> 回</div></div>
+      <div class="target"><i data-i="flag"></i><span>目標</span>物資を拠点に届ける</div>
+      <div id="stepsWrap"><ol id="steps"></ol></div>
+      <div id="planFoot"><span>実行コスト<span id="planCount"></span><button id="costInfo" aria-label="コストの説明"><i data-i="info"></i></button></span><b id="cost"></b></div>
+    </section>
+    <section class="panel events">
+      <div class="heading"><h2><i data-i="terminal"></i>行動ログ</h2><button id="logOpen" class="iconBtn" aria-label="ログをすべて表示" title="ログをすべて表示"><i data-i="expand"></i></button></div>
+      <div id="feed" role="log"></div>
+    </section>
+  </aside>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="heading"><h2 id="modalTitle"></h2><button class="iconBtn" id="dismiss" aria-label="閉じる"><i data-i="close"></i></button></div>
+  <div class="dialogBody">
+    <section id="guide">
+      <h3>配達員の判断を観察しよう</h3>
+      <p>「スタート」を押すと、配達員が倉庫で物資を積み、川の向こうの拠点へ届けます。白い点線が予定経路です。</p>
+      <h3>途中で環境を変えてみよう</h3>
+      <p>橋を壊すと、配達員は木材で橋を修理するか、南の浅瀬へ回るかを判断します。開始直後とゲーム内の10秒ごろで比べてみましょう。</p>
+      <p>物資・通行止め・敵はボタンを選んでから道の「＋」に配置します。選択中は時間が止まります。同じボタンをもう一度押すと、選択のキャンセルや障害物の撤去ができます。</p>
+      <p>通れる道がなければ、配達員はその場で待ちます。通行止めを解除するか、橋を直して助けましょう。</p>
+    </section>
+    <section id="rules">
+      <h3>GOAP の仕組みと実行コスト</h3>
+      <p>目標は「物資を拠点に届ける」です。配達員は実行可能な行動の組み合わせを探索し、合計コストが最小の計画を選びます。環境を変えると、その時点からの計画を立て直します。</p>
+      <dl><dt>移動 1マス</dt><dd>1</dd><dt>物資を積む・届ける・木材を集める</dt><dd>各 2</dd><dt>橋を修理する（木材が必要）</dt><dd>3</dd><dt>敵を追い払う（危険度を含む）</dt><dd>16</dd></dl>
+      <p>実行コストは計画を立てたときの合計です。移動距離や危険度を比べるための値で、所要時間とは異なります。</p>
+    </section>
+    <section id="history"></section>
+  </div>
+</dialog>
+<script src="engine.js"></script>
+<script src="landscape.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
