@@ -1,0 +1,2940 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GOAP-sim</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#101621;--card:#1b2434;--border:#313d51;--line:#303b4e;--button:#293549;--fg:#f4f7ff;--muted:#a5b3c9;--accent:#ffce54;--cyan:#66e3c1;--gap:18px}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 "Segoe UI","Yu Gothic UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;font-weight:500;min-height:100vh;background-image:radial-gradient(#bacfff09 1px,transparent 1px);background-size:18px 18px}
+[hidden]{display:none!important}
+h1,h2,h3,ol,button,p{margin:0}
+h2{display:flex;align-items:center;gap:10px;font-size:17px;letter-spacing:.035em;white-space:nowrap;line-height:26px}
+h2 svg{color:var(--cyan);width:21px;height:21px}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid transparent;border-radius:9px;background:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;font-weight:700;transition:background .16s,color .16s,border-color .16s,transform .12s;padding:0;touch-action:manipulation}
+button:hover:not(:disabled){background-color:#394862}
+button:active:not(:disabled){transform:translateY(2px)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.iconBtn{width:40px;height:40px}
+svg{width:19px;height:19px;flex-shrink:0}
+canvas{image-rendering:pixelated}
+.wrap{width:min(1340px,calc(100% - 7vw),max(1080px,calc(228vh - 728px)));margin-inline:auto}
+header{background:#141c29;border-bottom:1px solid #293345}
+.topbar,.toolbar,.brand,.heading,.counter,.controls,.speed,.target,.hud,.hud span{display:flex;align-items:center}
+.topbar,.heading{justify-content:space-between}
+.topbar{height:74px}
+.brand{gap:11px}
+.brand canvas{width:49px}
+h1{font-weight:900;font-size:25px;letter-spacing:.055em;white-space:nowrap}
+.subtitle{margin-left:6px;padding:1px 0 1px 18px;border-left:1px solid #3c4556;font-size:14px;font-weight:600;color:#b9c7dd;letter-spacing:.045em}
+.toolbar{gap:10px}
+.toolbar button,#reset,.tools button{border-color:#3d4b61;background:var(--button)}
+.toolbar button{background:#202a3a;font-size:14px;color:#e1e9f6}
+#actions{height:40px;padding:0 16px}
+main,.left,aside{display:grid;gap:var(--gap);min-width:0}
+main{grid-template-columns:minmax(0,2.32fr) minmax(320px,1fr);margin-block:24px}
+.left{align-content:start}
+.panel,dialog{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 4px 9px #060c1626;min-width:0;overflow:hidden}
+#scene{isolation:isolate}
+.map{position:relative;overflow:hidden;user-select:none;container-type:inline-size}
+#world{width:100%;height:auto;display:block;aspect-ratio:12/7}
+#world.placing{cursor:crosshair}
+#blockAxis{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:3px;background:#101926f5;border:1px solid #ffffff45;border-radius:10px}
+#blockAxis button{font-size:clamp(11px,1.8cqw,15px);padding:clamp(2px,.65cqw,6px) 12px;border-radius:7px}
+#blockAxis button[aria-pressed=true]{color:#192336;background:var(--accent)}
+.hud,#expand,.mapTag,#notice,#result{position:absolute;color:white;background:#101926eb;box-shadow:0 2px 4px #10162138}
+.hud,#expand{top:15px;height:36px;border:1px solid #ffffff30}
+.hud{left:15px;border-radius:10px;font-size:13px;padding:0 13px;gap:13px;pointer-events:none}
+.hud span{gap:7px}
+#timer{border-left:1px solid #ffffff3b;padding-left:12px;font-family:Consolas,monospace;font-weight:bold;font-size:14px;letter-spacing:.02em}
+#timer svg{width:15px;height:15px;color:#d2d9e4}
+#status{font-weight:700}
+#status:before{content:"";display:block;width:8px;height:8px;background:var(--accent);border-radius:50%}
+#status[data-state=run]:before,#status[data-state=done]:before{background:#63edb5;box-shadow:0 0 8px #63edb57a}
+#expand{right:15px;width:36px}
+#expand svg,#logOpen svg{width:17px}
+.mapTag{pointer-events:none;transform:translate(-50%,-100%);border-radius:5px;background:#14212bf0;font-size:clamp(11px,1.65cqw,16px);font-weight:700;letter-spacing:.06em;padding:.25em .75em;line-height:1.42;box-shadow:0 2px 0 #17222f55;border:1px solid #ffffff38}
+.mapTag:after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:4px solid transparent;border-top:4px solid #14212b}
+.depot{top:30%;left:28.125%}
+.base{top:23%;left:86.5%}
+.wood{top:27.7%;left:40.6%}
+.shallow{top:70%;left:50%}
+.wood,.shallow{font-size:clamp(10px,1.45cqw,14px);background:#14212bd9}
+#notice{top:15px;left:52%;transform:translateX(-50%);border-radius:9px;font-size:14px;font-weight:bold;padding:7px 14px;pointer-events:none;white-space:nowrap;max-width:96%;text-align:center}
+#result{border:1px solid #ffda72;left:50%;top:50%;transform:translate(-50%,-50%);padding:20px 32px;text-align:center;border-radius:14px;white-space:nowrap}
+#result div{display:flex;align-items:center;gap:7px;color:var(--accent);font-size:24px;font-weight:900;justify-content:center;margin-bottom:6px}
+#result svg{width:26px;height:26px}
+.controls{padding:15px 18px;gap:10px}
+.primary{min-width:148px;height:44px;font-size:16px;border-color:#ffdc74;background:var(--accent);color:#28221b;box-shadow:0 3px #c48929;letter-spacing:.04em}
+.primary:hover:not(:disabled){background:#ffdf79}
+.primary:active:not(:disabled){box-shadow:none}
+#reset{height:44px;width:44px}
+.speed{gap:2px;background:#101824;border-radius:10px;padding:4px;margin-left:7px}
+.speed button{height:35px;width:47px;border-radius:7px;color:#aebbd0;font:700 15px "Segoe UI",sans-serif}
+.speed button[aria-pressed=true]{background:#384761;color:#fff;box-shadow:0 2px 5px #0a1127a6}
+#route{margin-left:auto;font-size:14px;color:#d5deec;gap:8px;padding:8px 3px}
+#route svg{color:#a5b8cf}
+.switch{width:36px;height:21px;background:#4c5a6d;position:relative;border-radius:20px;margin-left:3px}
+.switch:before{content:"";background:#fff;width:15px;height:15px;border-radius:50%;position:absolute;top:3px;left:3px;transition:transform .18s}
+[aria-checked=true] .switch{background:#39bda0}
+[aria-checked=true] .switch:before{transform:translateX(15px)}
+.interventions,.planner,.events{padding:18px 21px}
+.interventions .heading{justify-content:flex-start;gap:18px;margin-bottom:14px}
+.interventions h2 svg{color:var(--accent)}
+#instructions,.counter{font-size:13px;color:var(--muted)}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tools button{height:54px;gap:7px;box-shadow:0 2px #10182477;font-size:15px}
+.tools button[aria-pressed=true]{background:#164940;border-color:var(--cyan)}
+.tools button.changed{color:#ffda7b}
+.tools canvas{width:38px}
+aside{grid-template-rows:minmax(0,1.7fr) minmax(0,1fr);position:relative}
+aside>.panel{display:flex;flex-direction:column;gap:15px;min-height:0}
+.counter{gap:5px;font-weight:600}
+.counter strong{color:#edf4ff;font-weight:bold;font-size:16px;margin-left:3px}
+.target{gap:10px;padding:11px 13px;background:#2e3035;border:1px solid #564a36;border-radius:9px;color:#ffedc7;font-size:15px;font-weight:700;flex-shrink:0}
+.target svg,.target span{color:var(--accent)}
+.target span{font-size:12px;letter-spacing:.04em;padding-right:10px;border-right:1px solid #766343}
+#stepsWrap,#feed,.dialogBody{overflow:auto;scrollbar-width:thin;scrollbar-color:#475773 transparent;overscroll-behavior:contain;min-height:0}
+#stepsWrap,#feed{flex:1 0 0}
+#steps{padding:0;list-style:none;position:relative}
+#steps li{position:relative;display:flex;align-items:center;gap:14px;padding:0 12px;height:clamp(45px,5.75vh,56px);font-size:15px;font-weight:600;color:#c5d0e2;border-radius:9px}
+#steps li:not(:last-child):after{content:"";width:2px;background:#3a495f;top:50%;height:100%;position:absolute;left:25px}
+#steps .num{width:28px;height:28px;position:relative;border-radius:50%;border:1px solid #485670;color:#bbcae2;background:#29364a;display:grid;place-items:center;font:700 14px 'Segoe UI',sans-serif;z-index:1}
+#steps li.current{background:#233d42;color:#8df2d5}
+#steps li.current .num{background:var(--cyan);color:#142b2f;border-color:var(--cyan)}
+#steps li.done{color:#93a2b9}
+#steps .done .num{background:#20393e;color:var(--cyan);border-color:#335850}
+#steps .num svg{width:16px}
+#steps .badge{margin-left:auto;font-weight:700;font-size:12px;white-space:nowrap}
+#steps .bar{position:absolute;bottom:0;left:0;height:2px;border-radius:3px;background:var(--cyan);transition:width .1s}
+#steps.long li{height:37px}
+#steps .blocked{font-size:14px;line-height:1.8;color:var(--accent);padding:10px 0}
+.events{gap:8px!important}
+.events .heading{border-bottom:1px solid var(--line);padding-bottom:12px}
+#logOpen{width:26px;height:26px;color:#a4b4ca}
+.logLine{display:flex;align-items:baseline;gap:14px;color:#d7deef;font-size:13px;line-height:1.65;padding:6px 0;overflow-wrap:anywhere}
+.logLine time{font:13px Consolas,monospace;color:#91a2bc;flex-shrink:0}
+.logLine.notice{color:var(--accent)}
+.logLine.plan{color:var(--cyan)}
+dialog{padding:0;color:var(--fg);width:min(510px,95vw);max-height:85dvh;overscroll-behavior:contain}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#060a12ae;backdrop-filter:blur(3px)}
+dialog .heading{padding:13px 16px 13px 24px;border-bottom:1px solid var(--line)}
+.dialogBody{padding:20px 24px}
+.dialogBody h3{font-size:16px;color:var(--accent);margin:6px 0}
+.dialogBody p{margin-bottom:1em;line-height:1.85;font-size:14px}
+dl{display:grid;grid-template-columns:1fr auto;line-height:2;color:var(--cyan);font-size:14px}
+dd{text-align:right}
+body.zoom{overflow:hidden}
+.zoom main{display:flex;position:fixed;inset:0;width:100%;margin:0;background:#0c131f;align-items:center;justify-content:center;z-index:10}
+.zoom aside{display:none}
+.zoom .left{width:min(100%,calc((100dvh - 306px) * 12/7));min-width:min(100%,520px);max-height:100dvh;overflow:auto}
+@media(max-width:1160px),(max-height:820px){
+ :root{--gap:14px}
+ .topbar{height:64px}
+ main{margin-block:16px}
+ .wrap{width:min(95%,max(975px,calc(226vh - 635px)))}
+ .controls{padding:12px 15px}
+ .interventions,.planner,.events{padding:14px 16px}
+ .interventions .heading{margin-bottom:12px}
+ .tools{gap:8px}
+ .tools button{height:48px;font-size:14px;gap:3px}
+ .tools canvas{width:34px}
+ aside>.panel{gap:10px}
+ .target{padding:9px 10px;font-size:14px}
+ #steps li{height:clamp(40px,5.65vh,50px);font-size:14px}
+}
+@media(max-width:970px){
+ main{grid-template-columns:minmax(0,1fr) 298px}
+ #route svg{display:none}
+ .speed button{width:36px}
+ .speed{margin-left:0}
+ .primary{min-width:123px}
+ .controls{gap:6px}
+ .tools button{font-size:13px}
+ .tools canvas{width:30px}
+ .tools{gap:5px}
+ .planner,.events,.interventions{padding:12px}
+ aside>.panel{gap:8px}
+ #steps li{height:38px}
+ .counter{font-size:12px}
+ h2{font-size:16px}
+ .target{font-size:14px}
+ #instructions{font-size:12px}
+}
+@media(max-width:845px){
+ .wrap{width:min(96%,740px)}
+ main{grid-template-columns:minmax(0,1fr)}
+ aside{grid-template-columns:1.1fr 1fr;grid-template-rows:382px}
+ .tools button{font-size:14px}
+ .brand{gap:6px}
+ .brand canvas{width:38px}
+ h1{font-size:21px}
+ .subtitle{font-size:12px;padding-left:10px}
+ .topbar{height:58px}
+ main{margin-block:10px}
+ #steps li{height:42px}
+}
+@media(max-width:620px){
+ :root{--gap:10px}
+ .wrap{width:96%}
+ .subtitle{display:none}
+ .toolbar{gap:4px}
+ #actions{height:35px;font-size:13px;padding-inline:10px}
+ .panel{border-radius:11px}
+ .hud,#expand{height:27px;top:6px;font-size:10px;gap:6px;border-radius:7px}
+ .hud{left:6px;padding-inline:6px}
+ #expand{right:6px;width:27px}
+ .hud span{gap:4px}
+ #status:before{width:6px;height:6px}
+ #timer{font-size:11px;padding-left:6px}
+ #timer svg{width:12px}
+ .mapTag{padding:1px 4px;font-size:10px}
+ .wood,.shallow{font-size:9px}
+
+ #notice{font-size:10px;padding:6px;top:6px;left:53%}
+ .map:has(#notice:not([hidden])) .hud{display:none}
+ .controls{padding:9px 8px;gap:5px}
+ .primary{min-width:0;flex:1;font-size:13px;gap:4px;height:36px}
+ #reset{width:33px;height:36px}
+ .controls svg{width:15px}
+ .speed{padding:3px;gap:0}
+ .speed button{width:30px;font-size:13px;height:30px}
+ #route{flex-direction:column;font-size:10px;gap:1px;line-height:1;padding:0 3px;margin:0}
+ .switch{transform:scale(.85)}
+ .switch:before{box-shadow:none}
+ .interventions{padding:10px}
+ .interventions .heading{margin-bottom:8px;gap:10px}
+ #instructions{font-size:10px}
+ .tools button{height:62px;flex-direction:column;gap:1px;font-size:12px}
+ .tools canvas{width:32px}
+ aside{grid-template-columns:1fr;grid-template-rows:385px 230px}
+ h2{font-size:15px;gap:6px}
+ #steps li{height:42px}
+ .dialogBody{padding:14px}
+ #result{padding:10px 18px}
+ #result div{font-size:18px}
+}
+#pack{position:absolute;top:15px;right:62px;display:flex;align-items:center;background:#101926ed;border:1px solid #ffffff30;border-radius:10px;height:36px;gap:10px;font-size:13px;font-weight:700;padding-inline:12px;pointer-events:none}
+#pack b{color:#7ef6d3;font-size:14px}
+#pack.danger b,#result.lost div{color:#ff8575}
+#item{padding-left:10px;border-left:1px solid #ffffff42;color:#ffdc82}
+#status{white-space:nowrap}
+#status.alert{color:#ffb694}
+#status.alert:before{background:#ff7753;box-shadow:0 0 8px #ff7753a8}
+@container (max-width:780px){.map:has(#notice:not([hidden])) #pack{visibility:hidden}}
+@container (max-width:430px){.base{top:27%}}
+@container (max-width:720px){
+
+ #pack{top:6px;right:57px;font-size:11px;height:27px;padding:0 7px}
+ .map:has(#notice:not([hidden])) .hud{display:none}
+}
+@container (max-width:520px){
+
+ #pack{right:39px;font-size:10px;gap:5px}
+ #pack b{font-size:11px}
+ #item{padding-left:5px}
+}
+#decision{background:#101b29;border-radius:8px;padding:8px 12px;display:grid;grid-template-columns:1fr auto;line-height:1.5;font-size:13px;color:#bdcee0}
+#decision b{color:var(--cyan)}
+#decision div{grid-column:1/-1;color:#ffda85}
+.tools button[data-tool="enemy"]{gap:3px}
+@media(max-width:1100px){.tools button[data-tool="enemy"]{font-size:12px}}
+@media(max-width:620px){.tools button[data-tool="enemy"]{font-size:11px}}
+#modal:has(#catalog:not([hidden])){width:min(650px,95vw)}
+#catalog dl{grid-template-columns:max-content 1fr;line-height:1.7;margin:4px 0 22px}
+#catalog dt,#catalog dd{margin:0;text-align:left;border-bottom:1px solid var(--line);padding:9px 0}
+#catalog dt{font-weight:700}
+#catalog dd{padding-left:24px;color:#dae3f3}
+body:has(dialog[open]){overflow:hidden}
+@media(max-width:620px){
+ #actions svg{display:none}
+ #catalog dl{font-size:12px}
+ #catalog dd{padding-left:12px}
+}
+@media(max-width:380px){
+ #actions{padding-inline:5px;font-size:12px}
+ .brand{gap:3px}
+ .brand canvas{width:28px}
+ .brand h1{font-size:18px}
+}
+</style>
+<style>.markers,.markers svg,.pinLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.markers{container-type:inline-size}
+.markers svg{stroke:#102033;stroke-width:2;fill:#fff;filter:drop-shadow(0 1px 1px #fff9)}
+.planPin{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;border:1.5px solid #e1efff;background:#19283f;color:white;box-shadow:0 1px 3px #081426aa;font:bold clamp(10px,1.72cqw,17px) "Segoe UI",sans-serif;pointer-events:auto}
+.planPin:active:not(:disabled){transform:translate(-50%,-50%) scale(.95)}
+.planPin.nextPin,.planPin.added{background:var(--cyan);border-color:#133443;color:#0d2e32}
+.planPin.linked,.planPin.moving,.planPin:hover:not(:disabled){background:var(--accent);border-color:#35280c;color:#221c13;z-index:1}
+.planPin.removed{background:#ab3733;z-index:1}
+.planPin.added{z-index:1}
+.planPin:disabled{pointer-events:none}
+.diffBar,.pinHint{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);max-width:98%;white-space:nowrap;background:#101928f5;border:1px solid #ffffff45;border-radius:9px;display:flex;align-items:center;padding:6px 10px;gap:12px;font-weight:700;color:#ffdc84;font-size:clamp(10px,1.9cqw,15px);z-index:3}
+.diffBar button{pointer-events:auto;background:#35445c;color:#fff;font-size:.9em;padding:4px 8px}
+#steps li{cursor:pointer}
+#steps li.linked,#steps li:hover,#steps li:focus-visible{background:#52432b;color:#ffdc84}
+#steps .linked .num{background:var(--accent);color:#211c17}
+#catalog .selected{background:#263f45;color:#a3ffe7}
+#catalog dt{scroll-margin-top:14px}
+.map:has(.diffBar:not([hidden])) #notice{display:none}
+.markers .oldRoute{stroke:#df4931;stroke-width:4;stroke-dasharray:7 5;fill:none;stroke-linecap:round}
+#steps.long li{height:35px}
+#steps li:focus-visible{outline:1px solid var(--cyan);outline-offset:-2px}
+.markers .origin{fill:#1823379e;stroke:white;stroke-dasharray:4 4}
+.markers .destination{fill:#ffce5440;stroke:#583505;stroke-dasharray:4 3}
+.markers .trail{stroke:#ffcf44;stroke-width:5;stroke-linecap:round;stroke-dasharray:3 7;filter:drop-shadow(0 1px 1px #241709)}
+.planPin.moving{box-shadow:0 0 0 3px #fff,0 0 0 6px #7747199c;z-index:2}
+@container (max-width:520px){.diffBar{white-space:normal;width:max-content;gap:5px;padding:3px 6px}}
+</style>
+<style>.costTools,.costTools>div,.trialTools,.trialTools>div,.trialPane>div,.numbers{display:flex;align-items:center;gap:10px}
+.costTools{padding:10px 16px;color:var(--muted);font-size:14px;font-weight:600}
+.costTools>div{padding:3px;background:#101824;border-radius:9px;gap:2px}
+.costTools button{padding:6px 10px;font-size:14px;line-height:21px;border-radius:7px}
+.costTools [aria-pressed=true]{background:#284951;color:#8cf7da;border-color:#3c686c;opacity:1}
+#weightsInfo{margin-left:auto;font-size:13px;padding-inline:5px}
+#compare{color:#8af0d4;border-color:#3a6868;background:#1e3940}
+#compare:hover{background:#255253}
+#evaluation{width:min(1080px,97vw);max-width:97vw;max-height:96dvh}
+#evaluation .heading{padding:8px 16px 8px 22px}
+#evaluation .dialogBody{padding:16px 20px}
+.statistics{display:grid;grid-template-columns:1fr 2fr;gap:24px;align-items:center}
+.headline{font-size:14px;color:#c5d6e8}
+.numbers{margin:6px 0;font-size:24px;color:#839ab1}
+.numbers span{font-size:13px;align-self:end;margin-bottom:4px;color:#adbed1}
+.numbers b{font:700 34px/1.3 "Segoe UI",sans-serif}
+#baseMean,#run0 strong{color:var(--accent)}
+#rlMean,#evaluation .highlight{color:var(--cyan)}
+#difference{display:inline-block;color:var(--cyan);border-radius:6px;background:#1f4142;padding:3px 9px}
+#evaluation table{border-collapse:collapse;width:100%;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+#evaluation th,#evaluation td{padding:4px 8px;border-bottom:1px solid var(--line)}
+#evaluation tr>*:first-child{text-align:left;font-weight:bold}
+#evaluation th,#evaluation small{font-size:12px;color:#adc0d6;font-weight:500}
+#evaluation .highlight{background:#20373e}
+#evaluation small{display:block;margin-top:5px}
+#evaluation p{font-size:14px;line-height:1.7;color:#cedbee;margin:11px 0}
+.trialTools{flex-wrap:wrap;border-top:1px solid var(--line);padding:12px 0}
+.trialTitle{display:grid;gap:2px}
+.trialTitle strong{font-size:15px}
+#setupLabel{font-size:13px;color:var(--muted)}
+.trialTools>div{margin-left:auto;gap:7px}
+.trialTools button{font-size:14px;min-width:0;height:36px;padding:0 14px}
+.trialTools button:not(.primary){border-color:#3d4b61;background:var(--button)}
+.trialTools button:not(.primary):hover{background:#394862}
+.trialTools button.primary{min-width:120px}
+#resetBoth{padding:0;width:38px}
+.runs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.trialPane{overflow:hidden;border-radius:11px;background:#101a28;border:1px solid #374256}
+.trialPane>div{padding:6px 12px;font-size:14px;min-height:41px}
+.numReplans{margin-left:auto;white-space:nowrap}
+.now{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.now.failed{color:#ff8977}
+.trialPane canvas{display:block;width:100%;height:auto}
+.previewMap{position:relative}
+.trialPane .breakdown{color:#bbcde2;font-size:13px;font-variant-numeric:tabular-nums;min-height:34px}
+#evaluation details{border-top:1px solid var(--line);padding-top:10px}
+#evaluation summary{color:#b8cce6;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:9px}
+@media(max-width:995px){
+ .costTools{gap:4px;padding:7px 9px}
+ .costTools>span{display:none}
+ .costTools button{padding-inline:7px;font-size:13px}
+ #compare svg{display:none}
+ .runs,.statistics{gap:10px}
+ .trialPane>div{padding:5px 7px;font-size:13px}
+ .trialPane .breakdown,.now{font-size:12px}
+ #evaluation .dialogBody{padding:12px}
+ #evaluation td,#evaluation th{font-size:12px;padding:4px}
+}
+@media(max-width:760px){
+ .statistics{grid-template-columns:minmax(0,1fr)}
+ .headline{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+ .numbers{margin:0;font-size:16px;gap:6px}
+ .numbers b{font-size:24px}
+ #sampleCount{font-size:12px}
+ .trialPane>div{flex-wrap:wrap;gap:4px;height:58px}
+ .trialPane .now{order:3;width:100%}
+ .trialPane .breakdown{height:auto;font-size:11px}
+ #evaluation p{font-size:13px}
+ .trialTools{gap:8px}
+}
+@media(max-width:600px){
+ .costTools{flex-wrap:wrap}
+ #weightsInfo span{display:none}
+ #weightsInfo{font-size:12px}
+ #evaluation .heading{padding:5px 8px 5px 12px}
+ #evaluation .dialogBody{padding:10px}
+ #sampleCount{width:100%}
+ #evaluation td,#evaluation th{font-size:11px;padding:4px 2px}
+ #evaluation td:first-child,#evaluation th:first-child{max-width:95px}
+ #evaluation small,#setupLabel{font-size:11px}
+ .headline{gap:3px 14px}
+ #difference{font-size:12px}
+ .trialTools{padding:8px 0;gap:6px}
+ .trialTitle strong{font-size:13px}
+ .trialTools>div{width:100%}
+ .trialTools button{font-size:13px;height:32px}
+ .trialTools button.primary{flex:1}
+ .runs{grid-template-columns:minmax(0,1fr)}
+ .trialPane{display:grid;grid-template-columns:54% 1fr;grid-template-rows:auto auto}
+ .previewMap{grid-area:1/1/3/2;align-self:center}
+ .trialPane>div{font-size:11px;padding:3px 5px;height:auto;min-height:0}
+ .trialPane .breakdown{border-top:1px solid var(--line);font-size:10px}
+ .numReplans{margin-left:0;color:var(--accent)}
+ .trialPane .now{font-size:10px}
+ .previewMap .planPin{font-size:7px;border-width:1px}
+ .previewMap .diffBar,.previewMap .pinHint{font-size:8px;gap:3px;padding:1px 3px}
+ .previewMap .diffBar button{padding:1px}
+}
+@media(max-width:400px){
+ .costTools button{padding-inline:4px;font-size:11px}
+ .costTools{gap:2px;padding-inline:5px}
+}
+
+#initialCount{background:#243851;border-color:#436389;color:#b7d5ff}
+#initialCount,#trialCount{font-size:12px;padding:2px 5px}
+@media(min-width:601px){
+ .trialPane>div:first-child{flex-wrap:wrap;height:auto;gap:2px 6px;font-size:13px;padding:6px 8px}
+ .trialPane .now{order:3;width:100%;font-size:12px}
+ .trialPane .breakdown{height:auto;font-size:11px;padding:5px 8px}
+}
+@media(max-width:760px){
+ .trialPane>div:first-child{flex-wrap:wrap}
+ .trialPane .numReplans{margin-left:0;font-size:11px}
+}
+@media(max-width:600px){
+ #initialCount,#trialCount{font-size:10px}
+ .costTools{flex-wrap:wrap}
+ .costTools>div{justify-content:space-between}
+ .costTools button{font-size:12px;padding-inline:5px}
+ #weightsInfo{margin-left:auto}
+}
+@media(max-width:430px){
+ .costTools>div{width:100%}
+ .costTools>div button{flex:1}
+ #weightsInfo{margin-left:0}
+ #weightsInfo span{display:inline}
+ #compare{margin-left:auto}
+}
+</style>
+<style>.policyView{container-type:inline-size;font-variant-numeric:tabular-nums}
+#livePolicy{padding:12px 15px;display:block}
+#initialCount,#trialCount,.historyButton{color:var(--cyan);background:#153536;border:1px solid #34625d;font-size:12px;padding:3px 8px;border-radius:7px}
+#initialCount,#trialCount{font-size:13px}
+#trialPolicy{background:#131e2d;border:1px solid #34445a;border-radius:12px;padding:10px 14px;margin-bottom:15px}
+.inferenceHead,.ioTitle,.inferenceEvent,.observation{display:flex;align-items:center;gap:6px}
+.inferenceHead{justify-content:space-between;border-radius:7px}
+.inferenceHead strong{display:flex;align-items:center;gap:8px;font-size:16px}
+.inferenceHead i{width:8px;height:8px;background:var(--cyan);border-radius:50%;box-shadow:0 0 9px #66e3c168}
+.inferenceHead span{color:var(--cyan);font-size:14px}
+.inferenceEvent{color:#e3ebf7;font-size:13px;margin-top:5px;line-height:1.5}
+.inferenceEvent time{color:#b6c6db;font-family:Consolas,monospace;padding-right:7px;border-right:1px solid #435368;white-space:nowrap}
+.ioGrid{display:grid;gap:9px;margin-top:9px}
+.ioTitle{color:#e7efff;font-size:13px;font-weight:700;margin-bottom:5px}
+.ioTitle b{font:600 11px/16px Consolas,monospace;padding:0 5px;background:#32425a;color:#cedcef;border-radius:5px}
+.policyView .ioTitle small,#evaluation .ioTitle small{margin:0 0 0 auto;color:#acbed5;font-size:11px;font-weight:500}
+.stateGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.observation{background:#101b29;justify-content:space-between;gap:2px;padding:5px 6px;border-radius:5px;line-height:1.25;font-size:12px;color:#bdcbe0}
+.observation b{font:600 13px Consolas,monospace;color:#a6d9ff}
+.observation.zero b{color:#8597af}
+.priceGrid{display:grid;gap:3px}
+.price{display:grid;grid-template-columns:108px 1fr 48px;align-items:center;column-gap:8px;font-size:12px;line-height:1.65}
+.price span{color:#e4ecf8}
+.price b{font:700 14px Consolas,monospace;text-align:right}
+.cool{color:var(--cyan)}
+.warm{color:var(--accent)}
+.weightRail{position:relative;background:#344257;border-radius:4px;height:7px}
+.weightRail:after{content:'';position:absolute;top:-3px;bottom:-3px;left:50%;width:1px;background:#eff6ff}
+.weightRail i{position:absolute;height:100%;border-radius:3px;background:currentColor;left:50%;width:0}
+@media(prefers-reduced-motion:no-preference){
+ .weightRail i{transition:width .5s ease,left .5s ease,background-color .4s}
+}
+#policyHistory{width:min(875px,96vw);max-height:94dvh}
+#policyHistory p{font-size:13px;color:#c1cde1;margin:10px 0 0}
+#traceSteps{display:flex;gap:7px;overflow:auto;padding:3px 3px 10px;scrollbar-width:thin;margin-bottom:12px}
+#traceSteps button{font-size:13px;padding:6px 12px;background:#293549;border-color:#43516a}
+#traceSteps [aria-pressed=true]{background:#1a4545;color:#95ffe4;border-color:#51bea9}
+#traceDetail .stateGrid{grid-template-columns:1fr}
+#traceDetail .observation{padding:6px 9px;font-size:13px}
+#traceDetail .price{grid-template-columns:124px 1fr 62px;font-size:13px}
+#traceDetail .price small{grid-column:1/-1;color:#acbed5;font-size:12px;padding-bottom:5px;border-bottom:1px solid #334157}
+#traceDetail em{font-weight:bold;font-style:normal;color:var(--fg)}
+#traceDetail .priceGrid{gap:6px}
+#traceDetail .ioGrid{margin:14px 0 18px}
+@container(min-width:650px){
+ .ioGrid{grid-template-columns:1fr 1.2fr;gap:25px}
+ .price{grid-template-columns:124px 1fr 54px;font-size:13px}
+ .observation{padding:8px}
+ .inferenceEvent{margin-top:-24px;margin-left:191px;margin-right:108px;min-height:23px}
+ #traceDetail .inferenceEvent{margin-right:0}
+}
+@container(max-width:305px){
+ .observation{font-size:11px;padding-inline:4px}
+ .observation b{font-size:12px}
+ .ioTitle{font-size:12px}
+ .price{font-size:11px;grid-template-columns:100px 1fr 46px}
+ .price b{font-size:13px}
+ .inferenceEvent{font-size:12px}
+}
+@media(min-width:846px){
+ body:not(.zoom) main:has(#livePolicy:not([hidden])){grid-template-rows:minmax(350px,1fr) auto 180px}
+ body:not(.zoom) aside:has(#livePolicy:not([hidden])){display:contents}
+ body:not(.zoom) main:has(#livePolicy:not([hidden])) .left{grid-row:1/3}
+ aside:has(#livePolicy:not([hidden])) .events{grid-column:1/-1}
+}
+@media(max-width:845px){
+ aside:has(#livePolicy:not([hidden])){grid-template-rows:382px auto}
+ aside:has(#livePolicy:not([hidden])) #livePolicy{grid-column:1/-1;grid-row:2}
+ #livePolicy{padding:12px}
+}
+@media(max-width:620px){
+ aside:has(#livePolicy:not([hidden])){grid-template-rows:385px auto 230px}
+ #initialCount,#trialCount{font-size:11px;padding:2px 4px}
+ #policyHistory .dialogBody{padding:12px}
+ #trialPolicy{padding:10px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <div class="brand"><canvas width="42" height="30" data-art="logo"></canvas><h1>GOAP-sim</h1><span class="subtitle">GOAP 配送シミュレーター</span></div>
+    <div class="toolbar">
+      <button id="actions"><i data-i="steps"></i>行動一覧</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="left">
+    <section id="scene" class="panel" aria-label="配送マップと再生操作">
+      <div class="costTools">
+        <span>コスト</span>
+        <div role="group" aria-label="コストの決め方">
+          <button data-cost="base" aria-pressed="true">標準 GOAP</button>
+          <button data-cost="initial" aria-pressed="false">学習前NN</button>
+          <button data-cost="learned" aria-pressed="false">学習済みNN</button>
+        </div>
+        <button id="weightsInfo">倍率<span>を見る</span></button>
+        <button id="compare"><i data-i="compare"></i>再計画を比較</button>
+      </div>
+      <div class="map">
+        <canvas id="world" width="768" height="448" aria-label="配達員は左下から倉庫へ。中央の橋か南の浅瀬を渡り、右上の拠点に向かいます。"></canvas>
+        <div class="markers" id="pins"></div>
+        <div class="hud"><span id="status">スタート前</span><span id="timer"><i data-i="clock"></i><time>00:00</time></span></div>
+        <div id="pack"><b>♥ <span id="hp">100</span></b><span id="item">空き 0/1</span></div>
+        <button id="expand" class="iconBtn" title="マップを拡大" aria-label="マップを拡大"><i data-i="expand"></i></button>
+        <span class="mapTag depot">倉庫</span>
+        <span class="mapTag base">拠点</span>
+        <span class="mapTag wood">木材</span>
+        <span class="mapTag shallow">浅瀬</span>
+        <div id="blockAxis" role="group" aria-label="通行止めの向き" hidden>
+          <button data-axis="vertical" aria-pressed="true">↕ 縦3マス</button>
+          <button data-axis="horizontal" aria-pressed="false">↔ 横3マス</button>
+        </div>
+        <div id="notice" role="status" hidden></div>
+        <div id="result" hidden><div></div><span></span></div>
+      </div>
+      <div class="controls">
+        <button id="play" class="primary"><i data-i="play"></i>スタート</button>
+        <button id="reset" class="iconBtn" title="最初からやり直す" aria-label="リセット"><i data-i="reset"></i></button>
+        <div class="speed" role="group" aria-label="再生速度">
+          <button data-speed="1" aria-pressed="true">1×</button>
+          <button data-speed="2" aria-pressed="false">2×</button>
+          <button data-speed="4" aria-pressed="false">4×</button>
+        </div>
+        <button id="route" role="switch" aria-checked="true"><i data-i="path"></i>経路表示<span class="switch"></span></button>
+      </div>
+    </section>
+    <section class="panel interventions">
+      <div class="heading"><h2><i data-i="bolt"></i>環境に介入</h2><span id="instructions">マップに変化を起こして計画を変えよう</span></div>
+      <div class="tools">
+        <button data-tool="bridge"><canvas data-art="bridge" width="32" height="28"></canvas><span>橋を壊す</span></button>
+        <button data-tool="cargo"><canvas data-art="cargo" width="32" height="28"></canvas><span>物資を移動</span></button>
+        <button data-tool="block"><canvas data-art="block" width="32" height="28"></canvas><span>通行止め</span></button>
+        <button data-tool="enemy"><canvas data-art="enemy" width="32" height="28"></canvas><span>敵を配置</span></button>
+      </div>
+    </section>
+  </div>
+  <aside>
+    <section class="panel planner">
+      <div class="heading"><h2><i data-i="steps"></i>行動プラン</h2><span class="counter">再計画 <strong id="changes">0</strong> 回</span></div>
+      <div class="target"><i data-i="flag"></i><span>目標</span>物資を拠点に届ける</div>
+      <div id="stepsWrap"><ol id="steps"></ol></div>
+      <div id="decision" hidden></div>
+    </section>
+    <section id="livePolicy" class="panel policyView" hidden></section>
+    <section class="panel events">
+      <div class="heading"><h2><i data-i="terminal"></i>行動ログ</h2><button id="logOpen" class="iconBtn" aria-label="ログをすべて表示" title="ログをすべて表示"><i data-i="expand"></i></button></div>
+      <div id="feed" role="log"></div>
+    </section>
+  </aside>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="heading"><h2 id="modalTitle"></h2><button class="iconBtn" id="dismiss" aria-label="閉じる"><i data-i="close"></i></button></div>
+  <div class="dialogBody">
+    <section id="rules">
+      <h3 id="weightTitle"></h3>
+      <dl id="weightList"></dl>
+      <p>敵付近の移動は敵から4マス以内で表示倍率、8マス以上離れると等倍で、その間は距離に応じて変化します。移動速度や射撃の間隔は同じです。</p>
+      <h3>GOAP の仕組みと標準コスト</h3>
+      <p>目標は「物資を拠点に届ける」です。配達員は実行可能な行動の組み合わせを探索し、合計コストが最小の計画を選びます。環境を変えると、その時点からの計画を立て直します。</p>
+      <dl><dt>移動 1マス</dt><dd>1</dd><dt>物資を積む・届ける・木材を集める</dt><dd>各 2</dd><dt>橋を修理する（木材が必要）</dt><dd>3</dd><dt>荷物を置く・拾い直す・木材を返す</dt><dd>各 1</dd><dt>浅瀬を渡る・敵1体と交戦</dt><dd>各 +9</dd><dt>致命傷のおそれがある交戦</dt><dd>+20</dd><dt>逃走開始</dt><dd>+7</dd><dt>敵の射程内の逃走（1体・1マス）</dt><dd>+0.95</dd></dl>
+    </section>
+    <section id="catalog">
+      <p>地図の番号は行動プランの順番です。移動は到着地点、それ以外は実行時の配達員の位置を示します。ここでの数値は標準コストです。NNを使うときは「倍率を見る」で調整値を確認できます。</p>
+      <h3>移動と渡河</h3>
+      <dl>
+        <dt>倉庫へ移動<br>物資へ移動</dt><dd>手ぶらで、倉庫または移動された物資の上下左右のマスまで歩く。</dd>
+        <dt>拠点へ移動</dt><dd>物資を持って、東の拠点まで歩く。</dd>
+        <dt>仮置き場へ移動</dt><dd>橋が壊れたら、物資を置ける西岸の分岐へ向かう。</dd>
+        <dt>木材置き場へ移動</dt><dd>木材を集めるか返すため、置き場の隣まで歩く。</dd>
+        <dt>橋へ移動</dt><dd>木材を持って壊れた橋の端へ向かう。</dd>
+        <dt>橋を渡る<br>浅瀬を渡る</dt><dd>橋が使えれば中央を通れる。南の浅瀬は常に渡れるが、コストが9増える。</dd>
+        <dt>敵に接近</dt><dd>予定経路上で、敵が自分の射程に入る地点まで進む。実際の遭遇時に再計画する。</dd>
+      </dl>
+      <h3>荷物と修理</h3>
+      <dl>
+        <dt>物資を積む</dt><dd>手ぶらで隣にある物資を拾う。仮置きした物資もこの行動で積む。コスト2。</dd>
+        <dt>物資を届ける</dt><dd>拠点で物資を降ろして配送完了。コスト2。</dd>
+        <dt>物資を仮置き</dt><dd>橋の修理に備えて物資を道端に置き、手を空ける。コスト1。</dd>
+        <dt>木材を集める</dt><dd>橋が壊れていて手ぶらなら、置き場の隣で木材を拾う。コスト2。</dd>
+        <dt>橋を修理する</dt><dd>橋の端で木材を消費し、橋を通行可能にする。コスト3。</dd>
+        <dt>木材を返す</dt><dd>不要になった木材を置き場に返し、手を空ける。コスト1。</dd>
+      </dl>
+      <h3>交戦と逃走</h3>
+      <dl>
+        <dt>物資を置く<br>木材を置く</dt><dd>荷物を持って戦うときは、先に1秒かけて空きマスに置く。コスト1。</dd>
+        <dt>敵と交戦</dt><dd>手ぶらで射程4マス内の敵に自動射撃する。残りHPが低い敵を優先し、同じなら近い敵を狙う。1発15ダメージ。コストは1体9、致命傷のおそれがあればさらに20。</dd>
+        <dt>物資を拾い直す<br>木材を拾い直す</dt><dd>交戦後、置いた荷物を1秒かけて回収し、配送や修理を再開する。コスト1。</dd>
+        <dt>物資を持って逃走<br>木材を持って逃走</dt><dd>荷物を持ったまま毎秒4マスで走る。通常の移動に加えて開始時に7、敵の射程内では1体・1マスにつき0.95のコストがかかる。</dd>
+      </dl>
+      <h3>実行中のルール</h3>
+      <p>歩く速さは毎秒1.45マス。地面の荷物や通行止めは通れません。敵が接近したり、道や物資の位置が変わったりすると計画を立て直します。経路がなければ待機します。</p>
+      <p>荷物を運んでいる間と荷下ろし中は撃てません。</p>
+    </section>
+    <section id="history"></section>
+  </div>
+</dialog>
+<dialog id="evaluation" aria-labelledby="evalTitle">
+  <div class="heading">
+    <h2 id="evalTitle"><i data-i="compare"></i>ランダムな介入と再計画</h2>
+    <button class="iconBtn" id="evalClose" aria-label="閉じる"><i data-i="close"></i></button>
+  </div>
+  <div class="dialogBody">
+    <section class="statistics">
+      <div class="headline">
+        <div id="sampleCount"></div>
+        <div class="numbers"><b id="baseMean"></b> → <b id="rlMean"></b><span>回</span></div>
+        <strong id="difference"></strong>
+      </div>
+      <div class="scorecard">
+        <table>
+          <thead><tr><th>方式</th><th>再計画合計</th><th>平均</th><th>配送成功</th><th>平均報酬</th></tr></thead>
+          <tbody id="scoreRows"></tbody>
+        </table>
+        <small>配送失敗も含めて集計。成功で＋1、失敗で−1、再計画のたびに−0.1。</small>
+      </div>
+    </section>
+    <p>学習前NNは重みとバイアスがすべて0で、出力は全項目が1倍です。標準 GOAP と1,000回すべてで結果が一致しました。</p>
+    <p id="pairedResults"></p>
+    <div class="trialTools">
+      <section class="trialTitle">
+        <strong id="exampleTitle"></strong>
+        <span id="setupLabel"></span>
+      </section>
+      <div>
+        <button id="playBoth" class="primary">同時再生 4×</button>
+        <button id="endBoth">結果まで</button>
+        <button id="resetBoth" title="先頭へ" aria-label="先頭へ"><i data-i="reset"></i></button>
+      </div>
+    </div>
+    <div class="runs">
+      <section id="run0" class="trialPane">
+        <div><strong>標準 GOAP</strong><span class="now"></span><b class="numReplans"></b></div>
+        <section class="previewMap"><canvas width="768" height="448" aria-label="標準 GOAP"></canvas><div class="markers"></div></section>
+        <div class="breakdown"></div>
+      </section>
+      <section id="run1" class="trialPane">
+        <div><button id="initialCount" title="学習前NNの推論履歴を開く"></button><span class="now"></span><b class="numReplans"></b></div>
+        <section class="previewMap"><canvas width="768" height="448" aria-label="学習前NN"></canvas><div class="markers"></div></section>
+        <div class="breakdown"></div>
+      </section>
+      <section id="run2" class="trialPane">
+        <div><button id="trialCount" title="推論履歴を開く"></button><span class="now"></span><b class="numReplans"></b></div>
+        <section class="previewMap"><canvas width="768" height="448" aria-label="学習済みNN"></canvas><div class="markers"></div></section>
+        <div class="breakdown"></div>
+      </section>
+    </div>
+    <p id="trialDifference"></p>
+    <section id="trialPolicy" class="policyView"></section>
+    <details>
+      <summary>再計画の内訳とテスト条件</summary>
+      <table>
+        <thead><tr><th>方式</th><th>敵への対応</th><th>渡河の確定</th><th>介入</th><th>成功時の平均時間</th></tr></thead>
+        <tbody id="reasons"></tbody>
+      </table>
+      <p id="methodInfo"></p>
+      <table>
+        <thead><tr><th>介入の種類</th><th>再計画の合計</th><th>配送成功</th></tr></thead>
+        <tbody id="byIntervention"></tbody>
+      </table>
+      <small>各列は標準 GOAP → 学習前NN → 学習済みNN の順です。</small>
+      <p>初回の計画を除き、ゲーム画面と同じカウンターで集計します。学習済みNNは計画時の状況に応じて倍率を変えます。3方式とも行動と経路は GOAP が選びます。</p>
+    </details>
+    <details>
+      <summary>REINFORCE による学習と検証結果</summary>
+      <p>累積報酬は配送成功で＋1、失敗で−1とし、再計画1回ごとに0.1を引きます。例えば再計画が4回で成功すると＋0.6です。テストでは必ず1回介入するため、上限は＋0.9です。</p>
+      <p>入力は敵の数、HP、積荷の有無、橋の状態、配達員・橋・浅瀬それぞれへの敵の近さ、通行止めの有無と向きです。線形層1つで5種類のコスト倍率の対数を表す正規分布の平均を計算します。</p>
+      <p>Python での学習中は計画のたびにこの分布から値を抽選し、検証・テスト・ゲームでは平均値を使います。</p>
+      <p id="rewards"></p>
+      <p id="fitting"></p>
+      <table>
+        <thead><tr><th>更新回数</th><th>平均報酬</th><th>平均再計画</th><th>配送成功</th></tr></thead>
+        <tbody id="validationRows"></tbody>
+      </table>
+    </details>
+  </div>
+</dialog>
+<dialog id="policyHistory" aria-labelledby="traceTitle">
+  <div class="heading">
+    <h2 id="traceTitle">NNの推論履歴</h2>
+    <button class="iconBtn" id="closeTrace" aria-label="閉じる"><i data-i="close"></i></button>
+  </div>
+  <div class="dialogBody">
+    <nav aria-label="推論を選択" id="traceSteps"></nav>
+    <section class="policyView" id="traceDetail"></section>
+    <p>初回の計画と再計画のたびに9つの値をモデルに渡します。条件は成立すると1、その他は0です。敵の近さは距離0で1、12マス以上で0です。</p>
+    <p>GOAP は出力された倍率を使い、行動と経路を選びます。倍率が高いほどそのコストが増え、選ばれにくくなります。次の計画まで倍率は固定です。</p>
+    <p>棒の中心は標準の1倍です。左ほど低く、右ほど高くなります。棒の長さは対数目盛で、0.5倍と2倍が同じ長さです。敵付近の移動は4マス以内で表示倍率を使い、8マスで1倍に戻ります。</p>
+  </div>
+</dialog>
+<script>// Discrete planning and continuous playback share the same action effects.
+(() => {
+  'use strict';
+
+  // Three lanes share the same tile definitions as the canvas and placement UI.
+  const roadLines = [];
+  function rect(x1,y1,x2,y2) {
+    for(let y=y1;y<=y2;y++)roadLines.push([[x1,y],[x2,y]]);
+  }
+  rect(4,9,6,14);
+  rect(5,9,22,11);
+  rect(10,5,12,17);
+  rect(20,7,22,17);
+  rect(21,7,27,9);
+  rect(11,16,21,18);
+  rect(-5,9,5,11);
+  rect(-5,9,-3,18);
+  rect(-4,16,6,18);
+  rect(4,14,6,17);
+  rect(27,7,35,9);
+  rect(32,7,34,18);
+  rect(21,16,34,18);
+  rect(26,9,28,13);
+  rect(21,12,28,14);
+  const start = { x: -4, y: 17 }, depot = { x: 5, y: 9 };
+  const base = { x: 34, y: 7 }, timber = { x: 11, y: 5 };
+  const banks = [13,18].flatMap(x=>[10,9,11].map(y=>({x,y})));
+  const speed = 1.45, range = 3.5, playerRange=4, enemyMax = 60;
+  const key = p => p.x + ',' + p.y;
+  const same = (a, b) => !!a && !!b && a.x === b.x && a.y === b.y;
+  const distance = (a,b) => Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+  const overRiver = p => p.x > 13 && p.x < 18;
+  const crossing = p => overRiver(p) ? (p.y < 14 ? 10 : 17) : 0;
+  const inRange = (p,e,r) => !!e && (p.x-e.x)**2+(p.y-e.y)**2<=r*r+1e-10;
+  const danger = (p,e) => inRange(p,e,playerRange);
+  const enemyCanHit = (p,e) => inRange(p,e,range);
+  const roads = new Map();
+  for(const [[a,y],[b]] of roadLines)for(let x=a;x<=b;x++)roads.set(key({x,y}),{x,y});
+  const adjacent = p => [
+    { x: p.x+1, y:p.y }, { x:p.x, y:p.y-1 },
+    { x: p.x-1, y:p.y }, { x:p.x, y:p.y+1 }
+  ].filter(q=>roads.has(key(q)));
+  const neighbors = new Map([...roads].map(([k,p])=>[k,adjacent(p)]));
+  const blockTiles = (x,y,axis) => [-1,0,1].map(d=>axis==='vertical'?{x,y:y+d}:{x:x+d,y});
+  const blocked = (s,p) => s.block && s.block.tiles.some(tile=>same(tile,p));
+  const occupied = (s,p) => same(p,s.cargo)||same(p,s.stash)||same(p,timber)||blocked(s,p);
+  // Only search costs are weighted. Action timings, physics and replan
+  // triggers are independent of the evaluator. A unit vector is the original.
+  const fixedWeights=Object.freeze({near:1,ford:1,fight:1,escape:1,exposure:1});
+  function travelCost(a,b,w,enemies){
+    let movement=distance(a,b);
+    if(w.near!==1&&enemies.length){
+      // Interpolate the per-tile movement price between the detection
+      // boundary (8) and contact (4), using the projected enemies in this node.
+      let d2=64;
+      for(const e of enemies)d2=Math.min(d2,(e.x-b.x)**2+(e.y-b.y)**2);
+      const proximity=Math.min(1,(8-Math.sqrt(d2))/4);
+      movement*=1+(w.near-1)*proximity;
+    }
+    return movement+(a.y>=16 && (a.x<15.5)!==(b.x<15.5) ? 9*w.ford : 0);
+  }
+
+  // Each route is either safe, or assumes combat on first entering enemy range.
+  // Dijkstra accounts for the slow ford and fractional starting position.
+  function routes(s, excluded, safe, w) {
+    const paths=new Map(), queue=[];
+    function visit(p,from,cost){
+      const k=key(p);
+      if(!roads.has(k)||occupied(s,p)||safe&&s.enemies.some(e=>danger(p,e))||
+         s.avoided?.some(e=>danger(p,e))||
+         crossing(p)===excluded||!s.bridge&&crossing(p)===10||
+         (paths.get(k)?.cost??Infinity)<=cost)return;
+      const node={p,from,cost};
+      queue.push(node);paths.set(k,node);
+    }
+    if(safe&&s.enemies.some(e=>danger(s.pos,e)))return paths;
+    for(const round of [Math.floor,Math.ceil]){
+      const p={x:round(s.pos.x),y:round(s.pos.y)};
+      visit(p,null,travelCost(s.pos,p,w,s.enemies));
+    }
+    while(queue.length){
+      queue.sort((a,b)=>a.cost-b.cost);
+      const n=queue.shift();
+      if(paths.get(key(n.p))!==n)continue;
+      for(const q of neighbors.get(key(n.p)))visit(q,n,n.cost+travelCost(n.p,q,w,s.enemies));
+    }
+    return paths;
+  }
+
+  // The single load field is null, 'cargo', or 'wood'. Interact with
+  // objects from the neighboring tile; never stand on a grounded item.
+  const actions={
+    pickup:{
+      label:'物資を積む',cost:2,log:'物資を積みました',
+      can:s=>s.cargo&&!s.load&&!s.staged, targets:s=>adjacent(s.cargo),
+      travel:s=>same(s.cargo,depot)?'倉庫へ移動':'物資へ移動',
+      effects:()=>({cargo:null,load:'cargo'})
+    },
+    deliver:{
+      label:'物資を届ける',cost:2,log:'拠点に物資を届けました',
+      can:s=>s.load==='cargo',targets:()=>[base],travel:()=>'拠点へ移動',
+      effects:()=>({delivered:true,load:null})
+    },
+    drop:{
+      label:'物資を仮置き',cost:1,log:'木材を運ぶため、物資を道端に置きました',
+      can:s=>s.load==='cargo'&&!s.bridge,
+      targets:s=>[11,10].map(x=>({x,y:10})).filter(p=>{
+        const spot={x:p.x,y:11};
+        return !blocked(s,p)&&!blocked(s,spot)&&!s.enemies.some(q=>same(q,spot));
+      }),
+      travel:()=>'仮置き場へ移動',
+      effects:p=>({load:null,cargo:{x:p.x,y:11},staged:true})
+    },
+    gather:{
+      label:'木材を集める',cost:2,log:'木材を集めました',
+      can:s=>!s.bridge&&!s.load,targets:()=>adjacent(timber),travel:()=>'木材置き場へ移動',
+      effects:()=>({load:'wood'})
+    },
+    repair:{
+      label:'橋を修理する',cost:3,log:'木材を使って橋を修理しました',
+      can:s=>!s.bridge&&s.load==='wood',targets:()=>banks,travel:()=>'橋へ移動',
+      effects:()=>({load:null,bridge:true,staged:false})
+    },
+    returnWood:{
+      label:'木材を返す',cost:1,log:'使わない木材を置き場に戻しました',
+      can:s=>s.load==='wood'&&!s.staged,targets:()=>adjacent(timber),
+      travel:()=>'木材置き場へ移動',effects:()=>({load:null})
+    }
+  };
+  const itemName = type => type==='wood'?'木材':'物資';
+  const recoverStep = item => ({kind:'recover',item,label:itemName(item)+'を拾い直す',cost:1});
+  const total = plan => plan.reduce((a,s)=>a+s.cost,0);
+  const nearby = (p,enemies) => enemies.filter(e=>danger(p,e));
+  const roundCost = n => Number.isFinite(n)? Math.round(n*10)/10 : '不可';
+  function combatSteps(item,foes,w,penalty=0){
+    const fight={kind:'fight',label:'敵と交戦',cost:9*w.fight*foes.length+penalty};
+    return item ? [
+      {kind:'unload',item,label:itemName(item)+'を置く',cost:1},
+      fight,recoverStep(item)
+    ] : [fight];
+  }
+
+  // Scan outward through threatened cells. The first safe cells on the
+  // boundary are possible effects of the "escape with load" operator.
+  // Entering a tile costs its terrain plus time exposed to each attacker.
+  function escapeSeeds(game,excluded){
+    const queue=[],best=new Map(),seeds=[];
+    const {pos,load,cargo,enemies,bridge,block,weights:w}=game;
+    // Do not immediately re-enter the threat we just sprinted away from.
+    const avoided=nearby(pos,enemies);
+    function push(p,prev){
+      const k=key(p),from=prev?.p||pos;
+      if(!roads.has(k)||occupied(game,p)||crossing(p)===excluded||
+          !bridge&&crossing(p)===10||enemies.some(e=>nearTile(e,p)))return;
+      const d=distance(from,p), n=nearby(p,enemies).length;
+      const length=(prev?.length||0)+d;
+      const cost=(prev?.cost??7*w.escape)+travelCost(from,p,w,enemies)+enemies.filter(e=>enemyCanHit(p,e)).length*d*.95*w.exposure;
+      if((best.get(k)??Infinity)<=cost)return;
+      best.set(k,cost);
+      queue.push({p,cost,length,n,path:d?[...(prev?.path||[pos]),p]:[pos]});
+    }
+    for(const round of [Math.floor,Math.ceil])push({x:round(pos.x),y:round(pos.y)});
+    while(queue.length){
+      queue.sort((a,b)=>a.cost-b.cost);
+      const cur=queue.shift();
+      if(cur.cost>best.get(key(cur.p)))continue;
+      if(!cur.n&&cur.length>0){
+        const action={kind:'escape',label:itemName(load)+'を持って逃走',
+          path:cur.path,length:cur.length,cost:cur.cost};
+        seeds.push({s:{pos:cur.p,load,cargo,enemies,bridge,block,avoided},plan:[action],cost:action.cost});
+      }else{
+        for(const q of neighbors.get(key(cur.p)))push(q,cur);
+      }
+    }
+    return seeds;
+  }
+
+  // Compare complete GOAP plans, including the steps left AFTER the encounter.
+  // A high risk of losing all HP increases the cost of standing one's ground.
+  function planFrom(game,excluded,record=false){
+    const close=nearby(game.pos,game.enemies);
+    const threats=game.enemies.filter(e=>close.includes(e) ||
+      (close.length&&e.alert&&Math.hypot(e.x-game.pos.x,e.y-game.pos.y)<=range+4));
+    // Rough estimate of incoming fire, including pursuers two seconds away.
+    const damage=threats.reduce((sum,e)=>sum+14*Math.max(1,Math.ceil(e.hp/15)-(game.load?0:1)),0);
+    const dangerCost=damage>=game.hp?20:0;
+    const prefix=close.length?combatSteps(game.load,close,game.weights,dangerCost):[];
+    if(game.stash)prefix.push(recoverStep(game.stash.item));
+    const after={
+      ...game,enemies:game.enemies.filter(e=>!close.includes(e)),
+      load:game.stash?.item??game.load,
+      cargo:game.stash?.item==='cargo'?null:game.cargo,
+      stash:null
+    };
+    const rest=search(after,excluded);
+    const combat=prefix.concat(rest);
+    if(close.length&&game.load){
+      const escape=search(game,excluded,escapeSeeds(game,excluded));
+      const a=rest.length?total(combat):Infinity,b=escape.length?total(escape):Infinity;
+      const chosen=b<a?'escape':'fight';
+      if(record){
+        game.decision={fight:roundCost(a),escape:roundCost(b),choice:chosen==='escape'?'逃走':'交戦',
+          hp:game.hp,count:threats.length,risky:!!dangerCost,time:game.time};
+      }
+      if(chosen==='escape')return escape;
+    }
+    if(excluded&&!rest.length)return [];
+    if(close.length)prefix[0].resolved=true;
+    return combat;
+  }
+
+  const nearTile=(p,q)=>!!p&&distance(p,q)<1-1e-8;
+  function dropSpot(game){
+    // Prefer the tile behind the courier, away from the incoming attacker.
+    const anchor={x:Math.round(game.pos.x),y:Math.round(game.pos.y)};
+    const free=p=>!occupied(game,p)&&!nearTile(game.pos,p)&&
+      !game.enemies.some(e=>nearTile(e,p)||same(e.next,p))&&
+      (game.bridge||crossing(p)!==10);
+    const choices=adjacent(anchor).filter(free);
+    if(!choices.length){
+      // At a road corner all cardinal neighbors can be occupied.
+      for(const p of roads.values())if(free(p))choices.push(p);
+    }
+    const score=p=>distance(game.pos,p)*3-Math.min(8,...game.enemies.map(e=>distance(p,e)))+(p.y<game.pos.y?2:0);
+    return choices.sort((a,b)=>score(a)-score(b))[0];
+  }
+
+  // Follow the shortest walkable route to the courier's current road cell.
+  // Only commit to one edge, so the enemy can turn as the target moves.
+  function chaseTarget(g,enemy){
+    const queue=[{p:enemy,first:null}],seen=new Set([key(enemy)]);
+    for(const {p,first} of queue){
+      if(distance(p,g.pos)<=.5+1e-8)return first;
+      for(const q of neighbors.get(key(p))){
+        if(!first&&g.enemies.some(e=>e!==enemy&&(nearTile(e,q)||same(e.next,q))))continue;
+        if(seen.has(key(q))||occupied(g,q)||!g.bridge&&crossing(q)===10)continue;
+        seen.add(key(q));
+        queue.push({p:q,first:first||q});
+      }
+    }
+    return null;
+  }
+
+  function travelSteps(s,node,label,w){
+    const path=[];
+    for(;node;node=node.from)path.push(node.p);
+    path.reverse();
+    if(!same(path[0],s.pos))path.unshift(s.pos);
+    const steps=[];
+    let start=0,enemies=s.enemies;
+    function append(end,text){
+      if(end<=start)return;
+      const points=path.slice(start,end+1);
+      const length=end-start-1+distance(points[0],points[1]);
+      const cost=points.slice(1).reduce((c,q,i)=>c+travelCost(points[i],q,w,s.enemies),0);
+      steps.push({kind:'move',label:text,path:points,length,cost});
+      start=end;
+    }
+    for(let i=0;i<path.length;i++){
+      if(i&&overRiver(path[i-1])&&!overRiver(path[i]))
+        append(i,crossing(path[i-1])===10?'橋を渡る':'浅瀬を渡る');
+      const foes=nearby(path[i],enemies);
+      if(foes.length){
+        append(i,'敵に接近');
+        steps.push(...combatSteps(s.load,foes,w));
+        enemies=enemies.filter(e=>!foes.includes(e));
+      }
+    }
+    append(path.length-1,label);
+    return {steps,enemies};
+  }
+
+  // GOAP: expand the least expensive symbolic state first. The staged flag
+  // prevents picking up a just-dropped box before completing the repair.
+  function search(game,excluded,seeds) {
+    const {pos,cargo,load,bridge,enemies,block}=game;
+    const frontier=seeds??[{s:{pos,cargo,load,bridge,enemies,block},cost:0,plan:[]}];
+    const expanded=new Set(),cache=new Map();
+    while(frontier.length){
+      frontier.sort((a,b)=>a.cost-b.cost);
+      const {s,cost,plan}=frontier.shift();
+      if(s.delivered)return plan;
+      const routeKey=[key(s.pos),s.cargo&&key(s.cargo),s.bridge,s.enemies.map(e=>e.id).join(",")].join('/');
+      const id=[routeKey,s.load,!!s.staged].join('/');
+      if(expanded.has(id))continue;
+      expanded.add(id);
+      if(!cache.has(routeKey)){
+        const options=[routes(s,excluded,false,game.weights)];
+        if(s.enemies.length)options.push(routes(s,excluded,true,game.weights));
+        cache.set(routeKey,options);
+      }
+      for(const [kind,op] of Object.entries(actions)){
+        if(!op.can(s))continue;
+        for(const target of op.targets(s)){
+          for(const paths of cache.get(routeKey)){
+            const node=paths.get(key(target));
+            if(!node)continue;
+            const {steps,enemies}=travelSteps(s,node,op.travel(s),game.weights);
+            const effects=op.effects(target);
+            steps.push({kind,label:op.label,cost:op.cost,effects});
+            frontier.push({
+              s:{...s,pos:target,enemies,...effects},
+              cost:cost+steps.reduce((total,step)=>total+step.cost,0),
+              plan:plan.concat(steps)
+            });
+            if(enemies.length===s.enemies.length)break;
+          }
+        }
+      }
+    }
+    return [];
+  }
+
+  function walk(game, path, amount) {
+    while (path.length > 1) {
+      const [from, to] = path;
+      // A stale path must never lead the courier onto a collapsed bridge.
+      if(!game.bridge && crossing(to)===10){
+        game.pos=from;
+        game.rejectRoute('崩落した橋には進めません');
+        return false;
+      }
+      const d = distance(from, to);
+      if (amount < d) {
+        const t = amount / d;
+        path[0] = { x: from.x + t * (to.x - from.x), y: from.y + t * (to.y - from.y) };
+        break;
+      }
+      amount -= d;
+      path.shift();
+    }
+    game.pos = path[0];
+    return true;
+  }
+
+  const arrivals = {
+    '仮置き場へ移動':'仮置き場に着きました', '倉庫へ移動': '倉庫に到着しました', '物資へ移動': '物資を見つけました',
+    '木材置き場へ移動': '木材置き場に到着しました', '拠点へ移動': '拠点に到着しました',
+    '橋へ移動': '橋に到着しました', '敵に接近': '敵に接近しました',
+    '橋を渡る': '橋を渡りました', '浅瀬を渡る': '浅瀬を渡りました'
+  };
+
+  const maxEnemies=3, tick=.05;
+  const makeEnemy=(id,x,y)=>({id,x,y,hp:enemyMax,alert:false,restUntil:0,fireIn:.38,next:null});
+
+  class Game {
+    constructor({enemies=[{x:22,y:9}],hp=100,bridge=true,costModel=null}={},confirmCrossings=false) {
+      if(enemies.length>maxEnemies)throw new RangeError('敵は3体までです');
+      Object.assign(this, {
+        pos: { ...start }, cargo: { ...depot }, load: null, delivered: false,
+        bridge, enemies:enemies.map(({x,y},i)=>makeEnemy(i+1,x,y)),nextId:enemies.length+1,
+        decision:null,block:null,
+        costModel,confirmCrossings,routeDecision:null,routeError:null,
+        stash:null,nextChase:tick,hp,shots:[],hits:[],hitsTaken:0,autoIn:.55,
+        time: 0, replans: 0, counts:{contact:0,crossing:0,edit:0}, events: [], progress: 0, status: 'active'
+      });
+      this.weights=this.costModel?.(this,'初回の計画')??fixedWeights;
+      this.plan = planFrom(this);
+      this.log('倉庫から拠点までの配送計画を作成しました');
+    }
+
+    log(text) {
+      this.events.push({ time: this.time, text });
+    }
+
+    // For the log only. From the west bank, solve the same delivery task
+    // twice with one crossing excluded to show the player the tradeoff.
+    compareRoutes() {
+      if (this.pos.x > 13 || !this.plan.length) return null;
+      const cost = steps => steps.length
+        ? Math.round(10 * steps.reduce((sum, s) => sum + s.cost, 0)) / 10
+        : null;
+      // The preview compares alternatives at the current plan's prices.
+      const current={...this};
+      return { bridge: cost(planFrom(current, 17)), ford: cost(planFrom(current, 10)) };
+    }
+
+    get carrying(){return this.load==='cargo'}
+    get wood(){return this.load==='wood'}
+    get close(){return nearby(this.pos,this.enemies)}
+    get attackers(){return this.enemies.filter(e=>enemyCanHit(this.pos,e))}
+    get target(){
+      return this.close.sort((a,b)=>a.hp-b.hp||distance(this.pos,a)-distance(this.pos,b))[0];
+    }
+    get pursuing(){return this.status==='active'&&this.enemies.some(e=>e.alert&&!enemyCanHit(this.pos,e))}
+    get unloading(){return this.plan[0]?.kind==='unload'}
+    get fleeing(){return this.plan[0]?.kind==='escape'}
+    get fighting(){return this.status==='active'&&this.plan[0]?.kind==='fight'&&!this.load&&!!this.target}
+
+    replan(reason,category='contact'){
+      this.decision=null;
+      this.weights=this.costModel?.(this,reason)??fixedWeights;
+      this.plan=planFrom(this,undefined,true);
+      this.status=this.plan.length?'active':'waiting';
+      this.progress=0;
+      this.replans++;
+      this.counts[category]++;
+      this.log(reason+(this.plan.length?'。計画を更新しました':'。経路がなく待機中です'));
+      if(this.decision){
+        const d=this.decision;
+        this.log('HP '+d.hp+'・近くの敵 '+d.count+'体'+(d.risky?'（交戦リスク大）':'')+
+          '　交戦 '+d.fight+' ／ 逃走 '+d.escape+' → '+d.choice);
+      }
+    }
+
+    // Expand the crossing already selected by GOAP into concrete steps.
+    commitRoute(action){
+      if(action==='repair'&&this.bridge){
+        this.rejectRoute('橋が健在のため修理を開始できません');
+        return;
+      }
+      this.weights=this.costModel?.(this,'渡河の確定・'+this.routeDecision.label)??fixedWeights;
+      this.plan=planFrom({...this,bridge:action!=='repair'},action==='ford'?10:17);
+      this.progress=0;
+      this.replans++;
+      this.counts.crossing++;
+      if(!this.plan.length)this.rejectRoute('選んだ渡河方法で経路を作れません');
+      else this.status='active';
+    }
+
+    rejectRoute(reason){
+      this.routeError=reason;
+      this.plan=[];
+      this.status='waiting';
+      this.progress=0;
+      this.log(reason+'。配送を停止しました');
+    }
+
+    routePoint(cause){
+      if(!this.confirmCrossings||!this.carrying||this.pos.x>13||this.stash||this.close.length)return;
+      if(this.routeDecision?.action==='repair'&&cause==='pickup'&&this.bridge)return;
+      let action;
+      if(this.plan.some(step=>step.kind==='repair'))action='repair';
+      else for(const step of this.plan){
+        const river=step.path?.find(p=>p.x>=14&&p.x<=17);
+        if(river){action=crossing(river)===10?'bridge':'ford';break}
+      }
+      if(!action)return;
+      const label={bridge:'橋を渡る',repair:'修理して渡る',ford:'浅瀬を渡る'}[action];
+      this.routeDecision={action,label,bridge:this.bridge,time:this.time};
+      this.log('GOAP → '+label);
+      this.commitRoute(action);
+    }
+
+    chase(){
+      for(const e of this.enemies){
+        if(!e.alert&&this.time>=e.restUntil&&Math.hypot(e.x-this.pos.x,e.y-this.pos.y)<=8){
+          e.alert=true;
+          this.log('敵 '+e.id+' が追跡を開始しました');
+        }
+        if(e.alert&&!enemyCanHit(this.pos,e)){
+          e.next??=chaseTarget(this,e);
+          if(e.next){
+            const d=distance(e,e.next);
+            if(d<=.100001){
+              e.x=e.next.x;e.y=e.next.y;e.next=null;
+            }else{
+              e.x+=(e.next.x-e.x)*.1/d;
+              e.y+=(e.next.y-e.y)*.1/d;
+            }
+          }
+        }
+      }
+      if(this.fleeing)return;
+      if(this.close.length&&!this.unloading&&!this.fighting){
+        this.replan('敵が射程内に入りました');
+      }
+    }
+
+    putDown(){
+      const p=dropSpot(this);
+      this.stash={...p,item:this.load};
+      if(this.carrying)this.cargo={...p};
+      this.log(itemName(this.load)+'を置きました。射撃可能です');
+      this.load=null;
+    }
+
+    recover(){
+      const item=this.stash.item;
+      if(item==='cargo')this.cargo=null;
+      this.load=item;
+      this.stash=null;
+      this.log(itemName(item)+'を拾い直しました');
+    }
+
+    shoot(source,damage,enemy=this.target){
+      if(source!=='courier'&&source!=='enemy')return;
+      const hostile=source==='enemy';
+      if(!enemy||!inRange(this.pos,enemy,hostile?range:playerRange)||(!hostile&&(!this.fighting||this.load)))return;
+      const from=hostile?enemy:this.pos,to=hostile?this.pos:enemy;
+      this.shots.push({source,damage,id:enemy.id,from:{x:from.x,y:from.y},
+        to:{x:to.x,y:to.y},start:this.time,end:this.time+.27});
+    }
+
+    // Simultaneous enemies have separate fire timers. Projectiles are bound
+    // to a target ID, so a kill never transfers damage to the next enemy.
+    battle(dt,attackers){
+      if(this.fighting){
+        this.autoIn-=dt;
+        if(this.autoIn<=0){this.shoot('courier',15);this.autoIn+=1.18}
+      }
+      for(const e of attackers){
+        e.fireIn-=dt;
+        if(e.fireIn<=0){this.shoot('enemy',14,e);e.fireIn+=1.42}
+      }
+      while(this.shots.length&&this.shots[0].end<=this.time){
+        const shot=this.shots.shift(),hostile=shot.source==='enemy';
+        const e=this.enemies.find(q=>q.id===shot.id);
+        if(!hostile&&!e)continue;
+        this.hits.push({...shot,time:this.time});
+        this.hits=this.hits.slice(-12);
+        if(hostile){
+          this.hitsTaken++;
+          this.hp=Math.max(0,this.hp-shot.damage);
+        }
+        else e.hp=Math.max(0,e.hp-shot.damage);
+        this.log(hostile?'敵 '+shot.id+' から被弾　−14 HP':
+          '自動射撃　敵 '+e.id+' −'+shot.damage+' HP');
+        if(this.hp===0){
+          this.status='lost';this.shots=[];this.log('配達員が倒れました');return;
+        }
+        if(!hostile&&e.hp===0){
+          this.enemies=this.enemies.filter(q=>q!==e);
+          this.log('敵 '+e.id+' を倒しました');
+          if(!this.close.length&&this.plan[0]?.kind==='fight'){
+            this.lastCompleted=this.plan.shift();this.progress=0;
+            if(!this.plan.length)this.status='waiting';
+          }
+        }
+      }
+      if(this.fighting)this.progress=1-this.target.hp/enemyMax;
+    }
+
+    update(seconds) {
+      if(!Number.isFinite(seconds)||seconds<=0||this.delivered||this.status==='lost')return;
+      while(seconds>0&&this.status!=='lost'){
+        if(this.enemies.length&&this.time>=this.nextChase-1e-9){
+          this.nextChase+=tick;
+          this.chase();
+        }
+        const step=this.plan[0];
+        if((step?.kind==='fight'||this.unloading)&&!this.close.length){
+          this.replan('敵の位置が変わりました');
+          continue;
+        }
+        // A predicted contact is only a forecast. Compare alternatives at
+        // the actual position with live HP and enemy positions.
+        if(this.unloading&&!step.resolved){
+          this.replan('荷物を運搬中に敵が接近しました');
+          continue;
+        }
+        const attackers=this.attackers;
+        const impact=this.shots.length?this.shots[0].end-this.time:Infinity;
+        const slice=Math.min(seconds,this.enemies.length?this.nextChase-this.time:Infinity,
+          ...attackers.map(e=>e.fireIn),this.fighting?this.autoIn:Infinity,impact);
+        if(!step||this.fighting){
+          this.time+=slice;seconds-=slice;this.battle(slice,attackers);continue;
+        }
+        const moving=step.kind==='move'||this.fleeing;
+        const pace=this.fleeing?4:speed;
+        const duration=moving?step.length/pace:Math.min(2,step.cost);
+        const remaining=duration*(1-this.progress);
+        const dt=Math.min(slice,remaining);
+        this.time+=dt;seconds-=dt;
+        this.battle(dt,attackers);
+        if(this.hp<=0)break;
+        const complete=dt>=remaining;
+        if(moving&&!walk(this,step.path,complete?Infinity:dt*pace))break;
+        if(!complete){this.progress+=dt/duration;continue}
+        if(this.fleeing){
+          // A successful sprint breaks pursuit temporarily. Enemies can
+          // still shoot immediately if the courier doubles back into range.
+          for(const e of this.enemies)if(e.alert&&!danger(this.pos,e)){
+            e.alert=false;e.restUntil=this.time+6;
+          }
+          this.log('荷物を持ったまま走り抜けました');
+        }
+        else if(moving)this.log(arrivals[step.label]);
+        else if(step.kind==='unload')this.putDown();
+        else if(step.kind==='recover')this.recover();
+        else{
+          Object.assign(this,step.effects);
+          this.log(actions[step.kind].log);
+        }
+        this.lastCompleted=this.plan.shift();this.progress=0;
+        if(this.delivered){this.status='done';this.progress=1;break}
+        if(!this.plan.length)this.status='waiting';
+        if(step.kind==='pickup'||step.kind==='recover')this.routePoint(step.kind);
+        if(this.routeError)break;
+        if(this.fighting)this.log('射程内に敵を発見。交戦開始');
+      }
+    }
+
+    validate(type,x,y,axis='vertical'){
+      if(this.status==='lost')return '配達員が倒れました';
+      if(this.delivered)return '配送が完了しています';
+      if(type==='bridge')return '';
+      if(type==='remove')return this.enemies.some(e=>e.id===x)?'':'敵を選んでください';
+      if(!['cargo','block','enemy'].includes(type))return '操作を選択してください';
+      if(x==null&&type==='block')return this.block?'':'取り除く対象がありません';
+      if(type==='enemy'&&this.enemies.length>=maxEnemies)return '敵は最大'+maxEnemies+'体です。敵を選ぶと撤去できます';
+      if(!Number.isInteger(x)||!Number.isInteger(y))return '道の上を選んでください';
+      if(type!=='block')return this.validateTile(type,{x,y});
+      if(!['vertical','horizontal'].includes(axis))return '通行止めの向きを選んでください';
+      for(const tile of blockTiles(x,y,axis)){
+        const error=this.validateTile(type,tile);
+        if(error)return error;
+      }
+      return '';
+    }
+
+    validateTile(type,p){
+      if(!roads.has(key(p)))return '道の上を選んでください';
+      if(overRiver(p))return '橋や浅瀬には置けません';
+      if(same(p,timber))return '木材置き場には置けません';
+      if(distance(this.pos,p)<=.5)return '配達員のいる場所には置けません';
+      if(this.enemies.some(e=>nearTile(e,p)||same(e.next,p))||occupied(this,p))return 'ほかの物がある場所には置けません';
+      if(type!=='cargo'&&[depot,base].some(site=>same(site,p)))return '施設の上には置けません';
+      return '';
+    }
+
+    valid(type,x,y,axis){return !this.validate(type,x,y,axis)}
+
+    intervene(type,x,y,axis='vertical'){
+      const error=this.validate(type,x,y,axis);
+      if(error)return error;
+      let reason;
+      if(type==='bridge'){
+        this.bridge=!this.bridge;
+        reason=this.bridge?'橋が復旧しました':'橋が壊れました';
+        if(!this.bridge){
+          const bank=from=>[...roads.values()].filter(p=>p.y>=9&&p.y<=11&&!overRiver(p)&&
+            !occupied(this,p)&&!nearTile(this.pos,p)&&!this.enemies.some(e=>nearTile(e,p)||same(e.next,p)))
+            .sort((a,b)=>distance(a,from)-distance(b,from))[0];
+          for(const e of this.enemies){
+            if(crossing(e)===10||e.next&&crossing(e.next)===10)Object.assign(e,bank(e),{next:null});
+          }
+          if(crossing(this.pos)===10){
+            this.pos=bank(this.pos);
+            reason='橋が壊れ、配達員が岸に戻りました';
+          }
+          if(this.stash&&(crossing(this.stash)===10||distance(this.pos,this.stash)>2)){
+            const spot=dropSpot(this);
+            this.stash={...spot,item:this.stash.item};
+            if(this.stash.item==='cargo')this.cargo={...spot};
+            this.log('置いた荷物を岸に移しました');
+          }
+        }
+      }else if(type==='enemy'){
+        if(!this.enemies.length)this.nextChase=this.time+tick;
+        const e=makeEnemy(this.nextId++,x,y);
+        this.enemies.push(e);
+        reason='敵 '+e.id+' が現れました';
+      }else if(type==='remove'){
+        this.enemies=this.enemies.filter(e=>e.id!==x);
+        this.shots=this.shots.filter(s=>s.id!==x);
+        reason='敵 '+x+' を撤去しました';
+      }else if(type==='cargo'){
+        this.cargo={x,y};
+        if(this.carrying)this.load=null;
+        if(this.stash?.item==='cargo')this.stash=null;
+        reason='物資が移動しました';
+      }else{
+        this.block=x==null?null:{x,y,axis,tiles:blockTiles(x,y,axis)};
+        reason=this.block?(axis==='vertical'?'縦':'横')+'3マスを通行止めにしました':'通行止めが解除されました';
+      }
+      this.routeError=null;
+      const previous=this.plan[0],progress=this.progress;
+      this.replan(reason,'edit');
+      if(type==='bridge')this.routePoint('bridge');
+      if(previous&&!['move','escape'].includes(previous.kind)&&previous.kind===this.plan[0]?.kind&&
+         !(previous.kind==='pickup'&&type==='cargo'))this.progress=progress;
+      return '';
+    }
+  }
+
+  globalThis.DeliveryEngine={fixedWeights,roadLines,blockTiles,range,playerRange,enemyMax,maxEnemies,tick,create:options=>new Game(options),
+    createSession:options=>new Game(options,true)};
+})();
+</script>
+<script>// Game-side observation shared by the browser and the simulator.
+(() => {
+  const keys = ['near','ford','fight','escape','exposure'];
+  const labels = ['敵付近の移動','浅瀬の加算','交戦','逃走開始','逃走中の被弾リスク'];
+  function observe(g) {
+    const proximity = (x,y) => {
+      let d = 12;
+      for (const e of g.enemies) d = Math.min(d, Math.hypot(x-e.x, y-e.y));
+      return 1-d/12;
+    };
+    return [g.enemies.length/3, 1-g.hp/100, +!!g.load, +!g.bridge,
+      proximity(g.pos.x,g.pos.y), proximity(15.5,10), proximity(15.5,17),
+      +!!g.block, +(g.block?.axis === 'vertical')];
+  }
+  const weights = values => Object.fromEntries(keys.map((k,i)=>[k,values[i]]));
+  globalThis.DeliveryObservation = {keys, labels, observe, weights};
+})();
+</script>
+<script>// Generated by evaluate.py for offline playback.
+globalThis.PolicyGraph={"node": [{"input": ["state", "W", "b"], "output": ["mean"], "opType": "Gemm"}, {"input": ["mean", "minimum", "maximum"], "output": ["bounded"], "opType": "Clip"}, {"input": ["bounded"], "output": ["positive"], "opType": "Exp"}, {"input": ["positive"], "output": ["weights"], "opType": "Cast", "attribute": [{"name": "to", "i": "1", "type": "INT"}]}], "name": "DeliveryCosts", "initializer": [{"dims": ["9", "5"], "dataType": 11, "name": "W", "doubleData": [0.015163964185782017, -0.19005874570452658, 0.5080027876785161, 0.2357573874766335, 0.0907472745242833, 0.5954211445973745, 0.5602870806184657, -0.09524827634883175, 0.5015711008456406, 0.08600340847910909, 0.08777109689025578, 0.27746757367189423, 0.17809088474098383, -0.1776542017070243, 0.12786458185049668, 0.3927898208819324, 0.10158642772334822, -0.07530119966699388, -0.2858581507477331, 0.21772627516398807, -0.009722338290138204, -0.16889916776079833, 0.11037357829475003, 0.013498552346548688, -0.24543267792353263, -0.010578816815027219, -0.06942777174852631, 0.6997349460699103, -0.11462888897667926, -0.06440144049654659, 0.5572422527988811, 0.03748322177735611, 0.3890362607713622, -0.2271331428874791, -0.10796759751124049, -0.10136708857401946, 0.3565455730678503, 0.4078170764108393, -0.018013251226033235, -0.20415250585116018, -0.028299361435980976, 0.38304065995423514, 0.3890982322753756, -0.005962170536727271, 0.1647088051880573]}, {"dims": ["5"], "dataType": 11, "name": "b", "doubleData": [0.22871468715060078, -0.03924635731490458, 0.3578354716727382, 0.18843418811375978, -0.0001541511594262395]}, {"dataType": 11, "name": "minimum", "doubleData": [-2.0]}, {"dataType": 11, "name": "maximum", "doubleData": [2.0]}], "input": [{"name": "state", "type": {"tensorType": {"elemType": 11, "shape": {"dim": [{"dimValue": "1"}, {"dimValue": "9"}]}}}}], "output": [{"name": "weights", "type": {"tensorType": {"elemType": 1, "shape": {"dim": [{"dimValue": "1"}, {"dimValue": "5"}]}}}}]};
+globalThis.InitialGraph={"node": [{"input": ["state", "W", "b"], "output": ["mean"], "opType": "Gemm"}, {"input": ["mean", "minimum", "maximum"], "output": ["bounded"], "opType": "Clip"}, {"input": ["bounded"], "output": ["positive"], "opType": "Exp"}, {"input": ["positive"], "output": ["weights"], "opType": "Cast", "attribute": [{"name": "to", "i": "1", "type": "INT"}]}], "name": "DeliveryCosts", "initializer": [{"dims": ["9", "5"], "dataType": 11, "name": "W", "doubleData": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}, {"dims": ["5"], "dataType": 11, "name": "b", "doubleData": [0.0, 0.0, 0.0, 0.0, 0.0]}, {"dataType": 11, "name": "minimum", "doubleData": [-2.0]}, {"dataType": 11, "name": "maximum", "doubleData": [2.0]}], "input": [{"name": "state", "type": {"tensorType": {"elemType": 11, "shape": {"dim": [{"dimValue": "1"}, {"dimValue": "9"}]}}}}], "output": [{"name": "weights", "type": {"tensorType": {"elemType": 1, "shape": {"dim": [{"dimValue": "1"}, {"dimValue": "5"}]}}}}]};
+globalThis.CostResults={"settings": {"seed": 20261226, "timeout": 120, "updates": 180, "batchSize": 12, "samples": 4, "validateEvery": 20, "learningRate": 0.035, "sigmaStart": 0.62, "sigmaEnd": 0.16}, "history": [{"update": 0, "count": 600, "wins": 478, "total": 2321, "avg": 3.868333333333333, "reward": 0.2065, "time": 45.29322617154812, "contact": 1141, "crossing": 580, "edit": 600}, {"update": 20, "count": 600, "wins": 491, "total": 2180, "avg": 3.6333333333333333, "reward": 0.2733333333, "time": 45.349769796334016, "contact": 1011, "crossing": 569, "edit": 600}, {"update": 40, "count": 600, "wins": 523, "total": 2268, "avg": 3.78, "reward": 0.3653333333, "time": 42.72325435946463, "contact": 1121, "crossing": 547, "edit": 600}, {"update": 60, "count": 600, "wins": 519, "total": 2254, "avg": 3.756666666666667, "reward": 0.3543333333, "time": 42.76140670520231, "contact": 1107, "crossing": 547, "edit": 600}, {"update": 80, "count": 600, "wins": 521, "total": 2224, "avg": 3.7066666666666666, "reward": 0.366, "time": 43.226640882917465, "contact": 1077, "crossing": 547, "edit": 600}, {"update": 100, "count": 600, "wins": 522, "total": 2212, "avg": 3.6866666666666665, "reward": 0.3713333333, "time": 43.666546360153255, "contact": 1065, "crossing": 547, "edit": 600}, {"update": 120, "count": 600, "wins": 515, "total": 2234, "avg": 3.723333333333333, "reward": 0.3443333333, "time": 43.24179648543689, "contact": 1087, "crossing": 547, "edit": 600}, {"update": 140, "count": 600, "wins": 520, "total": 2285, "avg": 3.808333333333333, "reward": 0.3525, "time": 43.39926278846154, "contact": 1138, "crossing": 547, "edit": 600}, {"update": 160, "count": 600, "wins": 506, "total": 2182, "avg": 3.6366666666666667, "reward": 0.323, "time": 44.61654377470356, "contact": 1032, "crossing": 550, "edit": 600}, {"update": 180, "count": 600, "wins": 516, "total": 2196, "avg": 3.66, "reward": 0.354, "time": 44.15006468992248, "contact": 1049, "crossing": 547, "edit": 600}], "update": 100, "base": {"count": 1000, "wins": 773, "total": 3942, "avg": 3.942, "reward": 0.1518, "time": 45.2504442690815, "contact": 2012, "crossing": 930, "edit": 1000}, "initial": {"count": 1000, "wins": 773, "total": 3942, "avg": 3.942, "reward": 0.1518, "time": 45.2504442690815, "contact": 2012, "crossing": 930, "edit": 1000}, "learned": {"count": 1000, "wins": 849, "total": 3776, "avg": 3.776, "reward": 0.3204, "time": 43.852370718492345, "contact": 1891, "crossing": 885, "edit": 1000}, "paired": {"base": {"count": 750, "wins": 750, "total": 2779, "avg": 3.7053333333333334, "reward": 0.6294666667, "time": 45.25768313333333, "contact": 1315, "crossing": 714, "edit": 750}, "learned": {"count": 750, "wins": 750, "total": 2645, "avg": 3.526666666666667, "reward": 0.6473333333, "time": 43.804113253333334, "contact": 1205, "crossing": 690, "edit": 750}, "less": 162, "more": 99, "equal": 489, "gained": 99, "lost": 23}, "groups": {"vertical": {"base": {"count": 200, "wins": 157, "total": 805, "avg": 4.025, "reward": 0.1675, "time": 42.806634267515925, "contact": 396, "crossing": 209, "edit": 200}, "initial": {"count": 200, "wins": 157, "total": 805, "avg": 4.025, "reward": 0.1675, "time": 42.806634267515925, "contact": 396, "crossing": 209, "edit": 200}, "learned": {"count": 200, "wins": 180, "total": 781, "avg": 3.905, "reward": 0.4095, "time": 40.28705016666667, "contact": 381, "crossing": 200, "edit": 200}}, "horizontal": {"base": {"count": 200, "wins": 166, "total": 751, "avg": 3.755, "reward": 0.2845, "time": 41.1403519879518, "contact": 346, "crossing": 205, "edit": 200}, "initial": {"count": 200, "wins": 166, "total": 751, "avg": 3.755, "reward": 0.2845, "time": 41.1403519879518, "contact": 346, "crossing": 205, "edit": 200}, "learned": {"count": 200, "wins": 177, "total": 738, "avg": 3.69, "reward": 0.401, "time": 39.290557062146895, "contact": 338, "crossing": 200, "edit": 200}}, "bridge": {"base": {"count": 200, "wins": 165, "total": 929, "avg": 4.645, "reward": 0.1855, "time": 54.296226545454545, "contact": 466, "crossing": 263, "edit": 200}, "initial": {"count": 200, "wins": 165, "total": 929, "avg": 4.645, "reward": 0.1855, "time": 54.296226545454545, "contact": 466, "crossing": 263, "edit": 200}, "learned": {"count": 200, "wins": 181, "total": 828, "avg": 4.14, "reward": 0.396, "time": 52.67350198895028, "contact": 375, "crossing": 253, "edit": 200}}, "cargo": {"base": {"count": 200, "wins": 137, "total": 593, "avg": 2.965, "reward": 0.0735, "time": 45.911283065693425, "contact": 361, "crossing": 32, "edit": 200}, "initial": {"count": 200, "wins": 137, "total": 593, "avg": 2.965, "reward": 0.0735, "time": 45.911283065693425, "contact": 361, "crossing": 32, "edit": 200}, "learned": {"count": 200, "wins": 151, "total": 565, "avg": 2.825, "reward": 0.2275, "time": 45.99679370860927, "contact": 333, "crossing": 32, "edit": 200}}, "enemy": {"base": {"count": 200, "wins": 148, "total": 864, "avg": 4.32, "reward": 0.048, "time": 41.756285472972976, "contact": 443, "crossing": 221, "edit": 200}, "initial": {"count": 200, "wins": 148, "total": 864, "avg": 4.32, "reward": 0.048, "time": 41.756285472972976, "contact": 443, "crossing": 221, "edit": 200}, "learned": {"count": 200, "wins": 160, "total": 864, "avg": 4.32, "reward": 0.168, "time": 40.90715875, "contact": 464, "crossing": 200, "edit": 200}}}, "example": {"id": 449, "scene": {"enemies": [{"x": 19, "y": 18}, {"x": 33, "y": 9}], "bridge": true, "event": {"tick": 220, "args": ["bridge"]}}, "base": {"ok": false, "replans": 9, "contact": 7, "crossing": 1, "edit": 1, "time": 52.51, "hp": 0, "status": "lost", "reward": -1.9}, "initial": {"ok": false, "replans": 9, "contact": 7, "crossing": 1, "edit": 1, "time": 52.51, "hp": 0, "status": "lost", "reward": -1.9}, "learned": {"ok": true, "replans": 3, "contact": 1, "crossing": 1, "edit": 1, "time": 60.04966, "hp": 44, "status": "done", "reward": 0.7}}};
+</script>
+<script>// Offline inference on the JSON serialization of the exported ONNX graph.
+// This adapter implements only the operators and single-row shapes in policy.onnx.
+(() => {
+  'use strict';
+  const {keys,labels,observe,weights} = DeliveryObservation;
+  const ops = {
+    Gemm(x,w,b) {
+      if (x.length*b.length!==w.length) throw Error('ONNX input shape mismatch');
+      return b.map((bias,j)=>x.reduce((sum,v,i)=>sum+v*w[i*b.length+j],0)+bias);
+    },
+    Clip(x,[low],[high]) { return x.map(v=>Math.min(high,Math.max(low,v))); },
+    Exp(x) { return x.map(Math.exp); },
+    Cast(x) { return x.map(Math.fround); }
+  };
+  function infer(graph,constants,state) {
+    const values = {...constants,[graph.input[0].name]:state};
+    for (const node of graph.node) {
+      values[node.output[0]] = ops[node.opType](...node.input.map(k=>values[k]));
+    }
+    return values[graph.output[0].name];
+  }
+  // Keep the exact observation, including the physical bridge state before
+  // the planner builds its hypothetical search nodes. Drawing never runs inference.
+  const traces = new WeakMap();
+  function createModel(graph) {
+    const constants = Object.fromEntries(graph.initializer.map(t => [t.name,t.doubleData]));
+    return (game,reason) => {
+      const input = observe(game);
+      const output = weights(infer(graph,constants,input));
+      if (!traces.has(game)) traces.set(game,[]);
+      const trace = traces.get(game);
+      trace.push({number:trace.length+1,time:game.time,reason,input,output});
+      return output;
+    };
+  }
+  const model=createModel(PolicyGraph), initial=createModel(InitialGraph);
+  globalThis.DeliveryCosts = {keys,labels,base:[1,9,9,7,.95],model,initial,trace:game=>traces.get(game)};
+})();
+</script>
+<script>// Both monitors display immutable observations captured by the actual model call.
+(() => {
+  'use strict';
+  const costs=DeliveryCosts, history=document.querySelector('#policyHistory');
+  const inputs=['敵数比','HP減少','積荷あり','橋崩落','敵→自分','敵→橋','敵→浅瀬','規制中','縦規制'];
+  const binary=[2,3,7,8];
+  const meanings=[
+    '敵の数 ÷ 3','失ったHP ÷ 100','物資または木材を持っている','橋が壊れている',
+    '配達員への敵の近さ','橋の中央への敵の近さ','浅瀬の中央への敵の近さ',
+    '通行止めがある','通行止めが縦向き'
+  ];
+  const units=['1マス','渡河時','敵1体','開始時','1体・1マス'];
+  const stamp=e=>e.time.toFixed(2)+'秒';
+  function flash(node,name){
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      node.getAnimations().forEach(a=>a.cancel());
+      node.animate(name==='input'?
+        [{background:'#32736b'},{background:'#101b29'}]:
+        [{background:'#2e7167',boxShadow:'inset 0 0 0 1px #70f4d3'},{background:'transparent'}],
+        {duration:1450,easing:'ease-out'});
+    }
+  }
+  function createView(root,detail=false){
+    root.innerHTML=`
+      <div class="inferenceHead">
+        <strong><i></i> <b class="modelName">NN 推論</b> <span></span></strong>
+        <button type="button" class="historyButton">履歴・詳細 ›</button>
+      </div>
+      <div class="inferenceEvent" aria-live="polite"><time></time><span></span></div>
+      <div class="ioGrid">
+        <section class="states"><div class="ioTitle">入力 <b>9</b><small>敵→地点 は敵の近さ</small></div>
+          <div class="stateGrid"></div>
+        </section>
+        <section class="prices"><div class="ioTitle">出力 <b>5</b><small>コスト倍率　<span class="cool">下げる</span> ｜ 1倍 ｜ <span class="warm">上げる</span></small></div>
+          <div class="priceGrid"></div>
+        </section>
+      </div>`;
+    const find=s=>root.querySelector(s);
+    if(detail)find('.historyButton').remove();
+    find('.stateGrid').innerHTML=inputs.map((label,i)=>`
+      <div class="observation" title="${meanings[i]}"><span>${detail?meanings[i]:label}</span><b></b></div>`).join('');
+    find('.priceGrid').innerHTML=costs.labels.map((label,i)=>`
+      <div class="price">
+        <span>${label}</span>
+        <div class="weightRail"><i></i></div><b></b>
+        ${detail?'<small>'+units[i]+'　標準 '+costs.base[i]+' → <em></em></small>':''}
+      </div>`).join('');
+    const cells=[...root.querySelectorAll('.observation')],rows=[...root.querySelectorAll('.price')];
+    return (entry,previous)=>{
+      find('.inferenceHead span').textContent='推論'+entry.number+'回目';
+      find('time').textContent=stamp(entry);
+      find('.inferenceEvent span').textContent=entry.reason;
+      find('.inferenceEvent').setAttribute('aria-label','推論'+entry.number+'回目 '+stamp(entry)+' '+entry.reason);
+      cells.forEach((cell,i)=>{
+        const value=entry.input[i], flag=binary.includes(i);
+        const text=flag?String(value):value.toFixed(detail?4:2);
+        cell.querySelector('b').textContent=text;
+        cell.title=meanings[i]+'　'+(flag?(value?'はい':'いいえ'):value.toFixed(5));
+        cell.classList.toggle('zero',value===0);
+        if(previous&&value!==previous.input[i])flash(cell,'input');
+      });
+      rows.forEach((row,i)=>{
+        const k=costs.keys[i], value=entry.output[k];
+        const pct=Math.min(50,Math.abs(Math.log(value))*25);
+        row.classList.toggle('warm',value>1);
+        row.classList.toggle('cool',value<1);
+        const bar=row.querySelector('i');
+        bar.style.left=(value<1?50-pct:50)+'%';
+        bar.style.width=pct+'%';
+        const adjusted=(costs.base[i]*value).toFixed(2);
+        row.querySelector('b').textContent='×'+value.toFixed(detail||Math.abs(value-1)<.005?3:2);
+        if(detail)row.querySelector('em').textContent=adjusted;
+        row.title=units[i]+'　'+costs.base[i]+' × '+value.toFixed(4)+' → '+adjusted;
+      });
+    };
+  }
+
+  const steps=document.querySelector('#traceSteps');
+  const drawDetail=createView(document.querySelector('#traceDetail'),true);
+  function open(trace,name){
+    document.querySelector("#traceTitle").textContent=name+"の推論履歴";
+    history.querySelector(".modelName").textContent=name;
+    const choose=index=>{
+      const buttons=[...steps.children];
+      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+      drawDetail(trace[index],trace[index-1]);
+      buttons[index].scrollIntoView({block:'nearest',inline:'nearest'});
+    };
+    steps.replaceChildren(...trace.map((entry,i)=>{
+      const b=document.createElement('button');
+      b.textContent=entry.number+'回目　'+stamp(entry);
+      b.title=entry.reason;
+      b.onclick=()=>choose(i);
+      return b;
+    }));
+    history.showModal();
+    history.querySelector('.dialogBody').scrollTop=0;
+    choose(trace.length-1);
+  }
+  document.querySelector('#closeTrace').onclick=()=>history.close();
+  history.onclick=e=>{if(e.target===history)history.close()};
+
+  function attach(root){
+    const draw=createView(root);
+    let trace,last;
+    const showHistory=()=>open(trace,root.querySelector(".modelName").textContent);
+    root.querySelector('.historyButton').onclick=showHistory;
+
+    return {update(game){
+      trace=costs.trace(game);
+      const entry=trace?.at(-1);
+      if(entry===last)return;
+      last=entry;
+      root.hidden=!entry;
+      if(!entry)return;
+      root.querySelector(".modelName").textContent=modelName(game);
+      draw(entry,trace.at(-2));
+      flash(root.querySelector('.inferenceHead'));
+    }};
+  }
+  const modelName=game=>game.costModel===costs.initial?'学習前NN':'学習済みNN';
+  function counter(button){
+    let last;
+    return game=>{
+      const trace=costs.trace(game);
+      if(last===trace.at(-1))return;
+      last=trace.at(-1);
+      button.onclick=()=>open(trace,modelName(game));
+      button.textContent=modelName(game)+'・推論'+last.number+'回';
+      flash(button);
+    };
+  }
+  globalThis.PolicyMonitor={attach,counter};
+})();
+</script>
+<script>// Original pixel tiles and scenery. One game cell is 16 x 16 art pixels.
+(() => {
+  const W=768, H=448, originX=8*16, originY=4*16;
+  const px=x=>Math.round(x*16+8);
+  const randomX=()=>int(0,W-1)-originX, randomY=()=>int(0,H-1)-originY;
+  let c, seed=2197;
+  const rand=()=> (seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296;
+  const int=(a,b)=>a+Math.floor(rand()*(b-a+1));
+  const pick=a=>a[int(0,a.length-1)];
+  function r(x,y,w,h,color){
+    c.fillStyle=color; c.fillRect(Math.round(x),Math.round(y),w,h);
+  }
+  function oval(x,y,w,h,color){
+    for(let j=-h;j<=h;j++){
+      const d=Math.round(Math.sqrt(1-j*j/(h+.3)**2)*w);
+      r(x-d,y+j,d*2+1,1,color);
+    }
+  }
+  function stamp(x,y,rows,colors,size=1){
+    rows.forEach((line,j)=>{for(let i=0;i<line.length;i++){
+      const ch=line[i]; if(colors[ch])r(x+i*size,y+j*size,size,size,colors[ch]);
+    }});
+  }
+  function canvas(w=W,h=H){
+    const a=document.createElement('canvas');a.width=w;a.height=h;
+    c=a.getContext('2d'); c.imageSmoothingEnabled=false;
+    return a;
+  }
+  const ink='#35293a', timber='#723d2f', bark='#4d3431';
+  function post(x,y,h=9){
+    r(x-3,y-h,6,h+1,bark);r(x-2,y-h,4,h,'#ac663a');r(x-2,y-h,1,h-1,'#e49749');
+    r(x-3,y-h-1,6,4,bark);r(x-2,y-h,4,2,'#ffce78');r(x,y-h+1,2,1,'#da9146');
+  }
+  function fence(x,y,n){
+    r(x-3,y-1,n*14+7,4,'#598c44');
+    for(const h of [3,8]){
+      r(x,y-h,n*14,4,bark);r(x,y-h,n*14,2,'#c17a40');r(x,y-h,n*14,1,'#ffbc64');
+    }
+    for(let i=0;i<=n;i++)post(x+i*14,y,11);
+  }
+  function rock(x,y,s=1,wet=false){
+    const colors=wet?['#256887','#387d92','#63999e','#a2ced0']:['#436045','#666e65','#9eaa91','#d4dbb8'];
+    stamp(x-4*s,y-5*s,['..1111...','.133332..','.1322221.','12222111.','011111100','..00000..'],colors,s);
+  }
+  const palettes=[
+    ['#1e4940','#21614a','#278052','#46a353','#77bf48','#bdd956'],
+    ['#234e3c','#276445','#368748','#68af38','#9ace44','#d5e855'],
+    ['#183f3e','#1a5c47','#237953','#369958','#5eb750','#9bd845'],
+    ['#265235','#336e3f','#619737','#95bc39','#bdd544','#ece95d']
+  ];
+  function tuft(x,y,w,h,p,bright){
+    oval(x,y,w+1,h+1,p[0]);oval(x,y,w,h,p[1]);
+    oval(x,y-2,w-1,h-2,p[2]);
+    oval(x-1,y-3,w-2,h-3,p[3]);
+    for(let j=0;j<8;j++){
+      const xx=int(-w+3,w-3), yy=int(-h+1,-2);
+      if(xx*xx/w/w+yy*yy/h/h>1)continue;
+      r(x+xx-1,y+yy,3,2,p[bright&&yy< -h/2?5:4]);
+      r(x+xx-2,y+yy+1,2,2,p[4]);
+    }
+  }
+  function tree(x,y,s,evergreen,p){
+    oval(x+2,y-1,s+1,5,'#397448');oval(x,y-2,s-3,4,'#285738');
+    r(x-4,y-17,8,17,'#433336');r(x-2,y-13,4,12,'#88502e');r(x-2,y-12,2,10,'#b87439');
+    if(evergreen){
+      for(let t=0;t<3;t++){
+        const w=s-t*3, base=y-7-t*(s-3), ht=w+7;
+        for(let j=0;j<=ht;j++){
+          const d=Math.round(w*(j/ht)**1.27);
+          const yy=base-ht+j;
+          r(x-d-1,yy,d*2+3,3,p[0]);
+          if(j>0)r(x-d,yy,d*2+1,1,p[j<ht*.48?3:2]);
+          if(d>=2)r(x-d+1,yy,d,1,p[3]);
+          if(d>1&&j<ht-2)r(x-d+1,yy,2,1,p[t==2?5:4]);
+          if(d>=4)r(x+Math.floor(d*.65),yy,2,1,p[1]);
+        }
+        for(let a=-w+1;a<w;a+=3){
+          const d=int(1,4);
+          r(x+a-1,base-1,4,d,p[0]);r(x+a,base-2,2,d,p[1]);
+          r(x+a,base-int(4,7),2,2,p[a<0?4:3]);
+        }
+      }
+    }else{
+      const k=Math.floor(s*.58);
+      oval(x,y-s-6,s,s,p[0]);
+      for(const [dx,dy] of [[-2,-.6],[.45,-.6],[-1,-.35],[-1.95,-1.3],[.1,-1.35],[-1,-1.9],[-.9,-1.13]]){
+        tuft(x+Math.round((dx+1)*k),y-7+Math.round(dy*k),k+1,k,p,dy<-1);
+      }
+    }
+  }
+  const riverProfile=[[-68,206,293],[-34,238,308],[0,244,324],[28,244,313],[52,235,308],[85,218,295],[114,219,287],[150,224,288],[180,224,288],[206,216,287],[232,203,278],[247,208,277],[268,223,288],[282,224,290],[320,248,319],[345,254,318],[384,226,305]];
+  function banks(y){
+    y=Math.floor(y/3)*3;
+    let i=1;while(riverProfile[i][0]<y)i++;
+    const a=riverProfile[i-1],b=riverProfile[i],t=(y-a[0])/(b[0]-a[0]);
+    return [1,2].map(k=>Math.round(a[k]*(1-t)+b[k]*t+1.65*Math.sin(y*.16+k)+.85*Math.cos(y*.32-k)));
+  }
+  function drawRiver(){
+    for(let y=-originY;y<H-originY;y++){
+      const [l,b]=banks(y), w=b-l;
+      r(l-4,y,w+8,1,'#a8cb57');
+      r(l-2,y,w+4,1,'#528c47');
+      r(l,y,w,1,'#805432');
+      r(l+2,y,w-4,1,'#cb8944');
+      r(l+4,y,w-8,1,'#fbd37b');
+      r(l+6,y,w-12,1,'#97e7d4');
+      r(l+8,y,w-16,1,'#4fcbcc');
+      r(l+12,y,w-24,1,'#35b4cd');
+      r(l+15+Math.round(Math.cos(y/7)*3),y,w-30,1,'#289ac4');
+      if(y>255&&y<304)r(l+7,y,w-14,1,'#4fc6c7');
+      if(rand()<.5)r(l+int(0,2),y,2,2,'#96572c');
+      if(rand()<.5)r(b-int(1,4),y,2,2,'#91522d');
+    }
+    for(let i=0;i<520;i++){
+      const y=randomY(),[l,b]=banks(y),x=int(l+8,b-14);
+      r(x,y,int(2,8),1,pick(['#66d8e3','#80e3e6','#44bddb','#2ea6cf','#258fc0']));
+    }
+    for(let i=0;i<40;i++){
+      const y=randomY();if(Math.abs(y-168)<22||Math.abs(y-280)<24)continue;
+      const [l,b]=banks(y),x=pick([l+int(4,12),b-int(4,12)]);
+      rock(x,y,1,true);r(x-2,y+1,7,1,'#b6f3de');
+    }
+    for(const [x,y] of [[242,-57],[246,-50],[274,342],[283,338],[291,351],[259,48],[268,52],[271,226],[241,128],[247,124],[224,236],[273,30]]){
+      oval(x,y+1,4,2,'#24879c');oval(x,y,4,2,'#469e56');r(x-2,y-2,5,1,'#bde258');r(x-1,y,3,1,'#249997');
+    }
+  }
+  // Staggered furrows and ripe heads of grain inside a split rail fence.
+  function field(x,y){
+    r(x-2,y,76,49,'#699938');r(x,y,72,47,'#976033');
+    for(let j=0;j<6;j++){
+      const b=y+j*8;
+      r(x+1,b,70,6,'#cc8536');r(x+2,b,68,3,'#e99f3a');
+      for(let i=0;i<70;i+=3){
+        const a=x+i+1,tip=b-int(3,8);
+        r(a,tip,2,b+4-tip,'#cd732b');r(a,tip,1,b+2-tip,'#ffd341');
+        r(a-1,tip-1,3,5,pick(['#ef9a27','#ffc436','#f7ae30']));
+        r(a-1,tip,2,2,'#ffea68');r(a,tip-2,1,2,'#fff68d');
+        r(a+1,b-1,2,2,'#ffdb4d');
+      }
+    }
+    fence(x-6,y+51,4);fence(x+78,y+51,0);
+  }
+  function ground(lines){
+    r(-originX,-originY,W,H,'#90c957');
+    for(let i=0;i<1440;i++){
+      const x=randomX(),y=randomY();
+      const color=pick(['#82c258','#9cd052','#88c452','#96cd5a','#9ccf59']);
+      for(let j=0;j<4;j++)oval(x+int(-9,9),y+int(-6,6),int(5,18),int(3,7),color);
+    }
+    for(let i=0;i<4700;i++){
+      const x=randomX(),y=randomY();
+      const color=pick(['#76b84d','#62ac48','#acd95a','#bbdd64']);
+      r(x,y,int(1,3),1,color);
+      if(rand()<.38){r(x-1,y-2,1,2,color);r(x+2,y-2,1,2,color);}
+    }
+    // Rasterize the union of all walkable lanes, then roughen the edges.
+    const roads=new Map();
+    lines.forEach(line=>line.slice(1).forEach(([x1,y1],i)=>{
+      let [x,y]=line[i];
+      for(;;){
+        roads.set(px(x)+','+px(y),{x,y});
+        if(x===x1&&y===y1)break;
+        x+=Math.sign(x1-x); y+=Math.sign(y1-y);
+      }
+    }));
+    const tiles=Array.from(roads.values(),({x,y})=>[px(x),px(y)]);
+    const hasTile=(u,v)=>roads.has(u+','+v);
+    for(const [size,color] of [[11,'#75ae40'],[10,'#c6b35a'],[9,'#e7b966'],[8,'#f3cb7d']]){
+      for(const [x,y] of tiles){
+        oval(x,y,size,size,color);
+        if(hasTile(x+16,y))r(x,y-size,16,size*2+1,color);
+        if(hasTile(x,y+16))r(x-size,y,size*2+1,16,color);
+        if(size!==11)continue;
+        for(let j=0;j<12;j++)r(x+int(-14,14),y+int(-14,14),2,1,'#bfad52');
+      }
+    }
+    for(const [x,y] of tiles){
+      for(let j=0;j<13;j++){
+        const dx=int(-9,9),dy=int(-9,9);
+        r(x+dx,y+dy,int(1,4),int(1,2),pick(['#e5b567','#f8d78b','#f3c775','#efc072']));
+      }
+    }
+    drawRiver();
+    // The shallow ford remains usable even when the main bridge is out.
+    for(let row=0;row<3;row++)for(let i=0;i<8;i++){
+      const x=224+i*9+row*2,y=264+16*row+int(-3,3);
+      oval(x,y+2,6,4,'#367e86');oval(x,y,5,4,'#867d68');
+      oval(x,y-1,5,3,'#d6bb8d');r(x-3,y-3,6,1,'#ffe1a4');r(x-4,y+6,7,1,'#b2efe0');
+    }
+    for(const [x,y] of [[212,52],[218,114],[302,79],[300,205],[198,224],[237,323],[328,32],[295,251],[330,348],[234,369],[201,-44],[332,-4]]){
+      for(let j=0;j<7;j++){
+        let a=x+int(-5,6),h=int(5,12);
+        r(a,y-h,1,h,'#548f37');r(a-1,y-h+2,1,4,'#86b832');
+        if(j%3===0)r(a,y-h-4,2,5,'#a86535');
+      }
+    }
+    field(-61,55);
+    for(const [x,y] of [[27,134],[-53,123],[-20,57],[-97,205],[-92,329],[-19,226],[37,244],[118,262],[147,204],[49,65],[307,95],[336,77],[303,205],[388,176],[481,227],[451,90],[480,207],[372,318],[141,291],[313,34],[31,322],[586,226],[143,76],[590,92],[102,328],[495,353],[438,21]]){
+      for(let j=0;j<8;j++){
+        const a=x+int(-10,10),b=y+int(-6,6);
+        r(a,b+1,1,3,'#519246');
+        r(a-1,b,3,2,pick(['#fffcbd','#fffcd5','#ffdc4b','#ff9863']));r(a,b,1,1,'#ed9c36');
+      }
+    }
+    for(const [x,y,s] of [[-100,142,2],[-90,145,1],[29,235,1],[310,129,2],[300,132,1],[380,86,2],[395,84,1],[200,24,2],[151,245,2],[140,249,1],[488,59,2],[44,72,1],[116,60,1],[422,344,2],[408,346,1],[595,274,2],[585,278,1],[116,117,1],[168,327,1],[15,348,2]])rock(x,y,s);
+    const trees=[];
+    function grove(x,y,n,rows=1,dx=21){
+      for(let i=0;i<rows;i++)for(let j=0;j<n;j++){
+        const a=x+j*dx+int(-4,4)+(i%2)*6,b=y+i*19+int(-4,4);
+        trees.push([a,b,int(12,17),rand()<.45,pick([palettes[0],palettes[0],palettes[1],palettes[2],palettes[2]])]);
+        oval(a,b-5,20,10,'#679f40');
+      }
+    }
+    // Forest frame, with clearings around the map landmarks and both riverbanks.
+    grove(-132,-42,16,3);grove(188,-35,2,2);
+    grove(336,-41,15,3);grove(331,-4,4,2);grove(566,0,4,2);
+    grove(-132,10,3,6);grove(-138,122,2,10);grove(-148,318,3,5);
+    grove(-65,10,5);grove(31,23,5,2);grove(118,13,2,2);grove(157,36,2);
+    grove(-91,75,1,2);grove(29,103,1);grove(142,94,1);
+    grove(384,38,3,2);grove(462,39,2);grove(447,77,1);
+    grove(529,15,2);grove(606,44,2,7);grove(588,185,4,4);
+    grove(608,253,2,4);grove(573,338,4,5);
+    trees.push([-10,239,13,false,palettes[0]],[16,232,12,false,palettes[1]],[131,244,13,false,palettes[0]],[135,291,13,true,palettes[2]]);
+    trees.push([487,209,12,true,palettes[2]],[490,232,13,false,palettes[1]]);
+    grove(-58,362,4,3);grove(28,383,5,2);grove(134,365,4,3);
+    grove(347,374,5,3);grove(452,359,2,3);grove(498,374,4,3);
+    for(const [x,y] of [[-71,121],[123,127],[126,246],[143,224],[39,214],[165,54],[200,50],[197,52],[323,69],[309,89],[389,182],[467,86],[496,172],[365,82],[425,320],[135,300],[22,113],[198,319],[302,243],[224,26],[542,45],[576,217],[48,347],[524,350],[-109,340],[234,359]]){
+      tuft(x,y,9,7,palettes[0],true);tuft(x+9,y+2,6,5,palettes[1],true);
+    }
+    trees.sort((a,b)=>a[1]-b[1]).forEach(t=>tree(...t));
+    for(const [x,y,n] of [[-79,134,4],[121,137,2],[296,138,1],[-18,246,2],[444,105,4],[118,208,2],[379,249,5],[94,315,3],[123,103,2],[210,110,0],[329,104,2],[585,104,2],[470,249,2],[341,317,3],[544,321,2],[-67,319,2],[28,133,0]])fence(x,y,n);
+    return [...roads.values()];
+  }
+  function bridge(intact){
+    r(229,163,56,34,'#16709077');
+    for(let i=0;i<14;i++){
+      if(!intact&&i>=4&&i<=9)continue;
+      const x=214+6*i,y=142+(i%3===1?1:0);
+      r(x,y,7,53,bark);r(x+1,y+1,5,50,'#ad6537');
+      r(x+1,y+2,5,47,i%2?'#dd924a':'#edab5c');
+      r(x+1,y+3,1,44,'#ffcd76');r(x+3,y+7+i%4*6,1,12,'#cb8043');
+      for(const q of [3,23,46])r(x+3,y+q,1,2,timber);
+    }
+    for(const y of [143,195]){
+      for(const [x,w] of (intact?[[215,82]]:[[215,20],[277,20]])){
+        r(x,y-6,w,5,bark);r(x,y-5,w,3,'#af6231');r(x,y-5,w,1,'#ffbd60');
+      }
+      for(let x=216;x<300;x+=20)if(intact||x!==256)post(x,y,8);
+    }
+    if(!intact){
+      r(249,159,14,14,ink);r(250,160,12,12,'#d84732');
+      r(255,161,2,6,'#fff6cf');r(255,168,2,2,'#fff6cf');
+    }
+  }
+  function crate(x,y){
+    stamp(x-8,y-15,[
+      '.##############.',
+      '#hhhhhhhhhhhhhh#',
+      '#hlbbbbbbbbbbll#',
+      '#hl##llllll##ll#',
+      '#hlhhbbbbbbhhll#',
+      '#hlbhhbbbbhhbll#',
+      '#hlbbhhbbhhbbll#',
+      '#hlbbbhhhhbbbll#',
+      '#hlbbbhhhhbbbll#',
+      '#hlbbhhbbhhbbll#',
+      '#hlbhhbbbbhhbll#',
+      '#hlhhbbbbbbhhll#',
+      '#hl##bbbbbb##ll#',
+      '#hlllllllllllll#',
+      '#bbbbbbbbbbbbbb#',
+      '.##############.'
+    ],{'#':ink,l:'#d57b2c',h:'#ffcf60',b:'#92412b'});
+  }
+  function logs(x,y){
+    for(let [a,b] of [[-14,-7],[-4,-7],[-9,-14]]){
+      a+=x;b+=y;
+      for(let j=0;j<15;j++){
+        r(a+j,b+Math.floor((14-j)*.34),10,9,bark);
+        r(a+j,b+Math.floor((14-j)*.34)+1,8,6,'#9f562c');
+        r(a+j,b+Math.floor((14-j)*.34)+1,6,2,'#e99b4b');
+      }
+      oval(a+4,b+8,5,5,bark);oval(a+4,b+8,4,4,'#ffd775');oval(a+4,b+8,2,2,'#b36032');r(a+3,b+7,2,2,'#f6b958');
+    }
+  }
+  function building(x,y,blue){
+    const roof=blue?['#213357','#2b5483','#3172af','#469ad6','#6cc7ec']:['#612a34','#983339','#be4430','#ec6534','#ff9a45'];
+    const w=blue?26:33;
+    oval(x,y-1,w+8,7,'#679540');oval(x,y-1,w+1,5,'#48613c');
+    r(x-w,y-34,w*2,35,ink);
+    r(x-w+2,y-32,w*2-4,30,'#a56942');
+    r(x-w+2,y-27,w*2-4,23,blue?'#b2b4ad':'#eab76a');
+    for(let i=-w+3;i<w-2;i+=7){
+      if(blue){
+        for(let j=0;j<5;j++){
+          r(x+i+(j%2?2:0),y-25+j*4,6,3,j===0?'#778890':(j+i)%3?'#dfd8be':'#f6eace');
+        }
+      }else{
+        r(x+i,y-23,6,18,'#ffd581');r(x+i,y-22,2,15,'#ffeaac');
+      }
+    }
+    r(x-w+1,y-5,w*2-2,4,'#776055');
+    for(let i=-w+3;i<w-2;i+=7)r(x+i,y-5,6,2,'#b8a68e');
+    for(const dx of [-w+1,w-6,-11,7]){
+      r(x+dx,y-30,5,28,bark);r(x+dx+1,y-28,3,24,'#9e5337');r(x+dx+1,y-24,1,16,'#e5954c');
+    }
+    r(x-9,y-20,18,21,ink);r(x-7,y-18,14,18,'#543138');
+    for(let i=-6;i<=5;i+=4)r(x+i,y-17,3,16,'#814333');
+    r(x-1,y-17,2,16,bark);r(x+3,y-9,2,2,'#ffca61');
+    r(x-11,y-21,22,4,bark);r(x-10,y-20,20,2,'#d7904b');
+    r(x-11,y-1,22,3,'#714333');r(x-10,y-1,20,1,'#dfac6a');
+    r(x-12,y+2,24,3,'#824737');r(x-11,y+2,22,1,'#edbc7b');
+    for(const side of [-1,1]){
+      const a=x+side*(w-8)-(blue?3:6);
+      r(a-1,y-20,blue?7:11,11,ink);r(a,y-19,blue?5:9,9,'#a95134');
+      r(a,y-18,blue?4:8,7,'#ffba41');r(a,y-18,blue?4:8,3,'#ffef8d');
+      if(!blue)r(a+3,y-19,2,9,timber);
+      r(a-2,y-10,blue?9:13,3,timber);r(a-2,y-10,blue?9:13,1,'#ffd58a');
+    }
+    if(!blue){
+      r(x+15,y-57,10,26,ink);r(x+16,y-56,8,20,'#ac5742');r(x+17,y-56,3,20,'#d47c57');
+      r(x+13,y-58,14,6,ink);r(x+14,y-57,12,4,'#be8b63');r(x+14,y-57,12,2,'#f3bf87');
+    }
+    // Staggered shingles and a recessed eave
+    for(let j=0;j<=6;j++){
+      const a=w-6+j*2, b=y-53+4*j;
+      r(x-a-1,b-1,2*a+2,7,ink);
+      r(x-a,b,2*a,5,roof[1]);r(x-a,b,2*a,3,roof[3]);
+      for(let i=-a+1;i<a-4;i+=6){
+        r(x+i,b,5,3,roof[(j+i)%3===0?2:3]);
+        r(x+i,b,5,1,roof[4]);r(x+i+5,b+1,1,3,roof[1]);
+      }
+      r(x-a,b,2,4,roof[4]);r(x+a-2,b,2,4,roof[2]);
+    }
+    r(x-w-6,y-25,2*w+12,3,ink);r(x-w-5,y-25,2*w+10,1,'#c58143');
+    r(x-w+4,y-56,w*2-8,5,ink);r(x-w+5,y-55,w*2-10,3,roof[2]);r(x-w+6,y-55,w*2-12,1,roof[4]);
+    for(let j=0;j<=12;j++){
+      const a=Math.floor(j*1.23);
+      r(x-a-2,y-42+j,2*a+5,4,ink);
+      r(x-a,y-42+j,2*a+1,3,'#ffd18a');
+      r(x-a-1,y-43+j,2,2,roof[4]);r(x+a,y-43+j,2,2,roof[4]);
+    }
+    r(x-7,y-35,15,12,ink);r(x-6,y-34,13,10,roof[1]);
+    if(blue){
+      r(x-3,y-32,7,5,'#ffe676');r(x-2,y-27,5,1,'#ffc640');r(x,y-32,1,5,'#fff0b0');
+      r(x-1,y-73,3,18,ink);r(x,y-73,1,17,'#edbd5b');
+      r(x-2,y-75,5,4,'#754c32');r(x-1,y-75,3,3,'#ffda58');
+      for(let j=0;j<11;j++){
+        const width=21-Math.min(j,10-j);
+        r(x+2,y-71+j,width,2,'#133762');r(x+2,y-71+j,width-1,1,j<6?'#3ab5ff':'#137dde');
+      }
+      r(x+6,y-69,2,6,'#fff9d4');r(x+4,y-67,6,2,'#fff9d4');
+    }else{
+      r(x-4,y-33,9,8,'#ffcf66');r(x-3,y-32,7,6,'#b95a2e');
+      for(let i=-3;i<4;i++){r(x+i,y-29+i,1,1,'#ffcf66');r(x+i,y-29-i,1,1,'#ffcf66');}
+      crate(x-29,y+3); crate(x-41,y+1);
+    }
+  }
+  function courier(x,y,frame,carry,wood){
+    oval(x,y,11,4,'#3a303566');
+    y-=frame===1?1:0;
+    stamp(x-10,y-25,[
+      '.......######.......',
+      '.....##yyyyyy##.....',
+      '....#ywwwwyyyyy#....',
+      '...#ywwyyyyyyyo#....',
+      '...#wyyyyyyyyooh#...',
+      '...#yyyyyyyyoooh#...',
+      '..##oooooooooohh##..',
+      '.#oyyyyyyyyyyyyyyo#.',
+      '.#oooooooooooooooh#.',
+      '..###hh#######hh##..',
+      '...#hhsfffffffs#....',
+      '...#hff#ffff#ff#....',
+      '....#sf#ffff#fs#....',
+      '....#ssffffffss#....',
+      '...######ss####.....',
+      '..#oh#rrrrrrrr##....',
+      '..#oh#bbrrrbbbbl#...',
+      '..#oh#lbbrbbl#bb#...',
+      '..###flbbbbbb#ff#...',
+      '....#ffbbbbbb###....',
+      '.....##tllllt#......',
+      '......#######.......'
+    ],{'#':'#222136',y:'#ffca2e',w:'#fff7a0',o:'#ee8e1d',h:'#753c2a',f:'#ffe1a0',s:'#e89a61',r:'#ee5034',b:'#2181a0',l:'#51cdd7',t:'#304478'});
+    for(let i=0;i<2;i++){
+      const a=x-5+i*6,b=y-5-(frame==i+1?2:0);
+      r(a,b,5,6,ink);r(a+1,b,3,2,'#405079');r(a+1,b+3,3,1,'#97553b');
+    }
+    if(carry)crate(x+11,y);
+    if(wood){
+      for(const [a,b] of [[8,-6],[13,-5],[10,-10]]){
+        r(x+a-2,y+b-3,6,9,bark);r(x+a-1,y+b-2,4,7,'#ca763f');
+        oval(x+a,y+b-3,3,2,bark);oval(x+a,y+b-3,2,1,'#ffda85');
+      }
+    }
+  }
+  function enemy(x,y){
+    oval(x,y,10,3,'#4c384a66');
+    stamp(x-10,y-18,[
+      '...####...','..#pprr#..','.#prrrrd#.','#prrrrddd#','#r######d#','#r#y##y#d#',
+      '.#d####d#.','#rdrrrrdr#','#d######d#','.#b#..#b#.'
+    ],{'#':ink,p:'#ff9076',r:'#ee4838',d:'#9c2635',y:'#ffeb60',b:'#834964'},2);
+  }
+  function barrier(x,y,half=12){
+    post(x-half+5,y);post(x+half-5,y);
+    r(x-half,y-14,2*half,9,ink);r(x-half+1,y-13,2*half-2,7,'#fff3c6');
+    for(let j=0;j<7;j++)for(let i=1-half;i<half-1;i++)if((i+half+2+j)%8<4)r(x+i,y-13+j,1,1,'#ef452d');
+  }
+  function roadblock({x,y,axis},preview){
+    c.save();
+    c.translate(px(x),px(y));
+    if(axis==='vertical')c.rotate(Math.PI/2);
+    r(-24,-8,48,16,preview?'#ffdf6f':'#9a252456');
+    if(preview)c.globalAlpha=.65;
+    barrier(0,7,24);
+    c.restore();
+  }
+  function icon(type,el){
+    c=el.getContext('2d');
+    switch(type){
+      case 'enemy':enemy(16,23);break;
+      case 'block':barrier(16,21);break;
+      case 'cargo':crate(16,22);break;
+      case 'bridge':
+        r(1,22,30,2,'#4fc9ef');r(5,24,22,2,'#258bb7');
+        for(const x of [2,19]){
+          r(x,12,11,7,bark);r(x,13,11,4,'#df8645');r(x,13,11,1,'#ffe088');
+          post(x+5,21,13);
+        }
+        r(15,4,2,5,'#ffc548');r(12,7,2,3,'#ff932f');r(18,6,2,3,'#ff932f');break;
+      case 'logo':
+        const parcel=canvas(16,16);crate(8,15);
+        c=el.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(parcel,12,1,28,28);
+        r(1,8,12,3,'#fff7d9');r(4,14,9,3,'#ffd250');r(7,20,6,3,'#ee9d2f');break;
+    }
+  }
+  function setup(el,lines){
+    seed=2197;
+    const landscape=canvas();
+    c.translate(originX,originY);
+    const tiles=ground(lines);
+    building(88,136,false);building(552,105,true);
+    logs(181,80);logs(187,76);logs(181,86);
+    const sprite=canvas(60,36);
+    const spriteCtx=c;
+    const surface=el.getContext('2d');surface.imageSmoothingEnabled=false;
+    const ripples=Array.from({length:70},()=>{
+      const y=randomY(), [l,b]=banks(y);
+      return {x:int(l+9,b-16),y,offset:rand()*7};
+    });
+    function draw(g,t,{showPath,showRange=true,playing,tool,hover,blockAxis}){
+      c=surface;
+      c.setTransform(1,0,0,1,originX,originY);
+      c.drawImage(landscape,-originX,-originY);
+      for(const {x,y,offset} of ripples){
+        const a=Math.sin(t*2+offset);
+        if(a<0)continue;
+        r(x,y+Math.round(3*Math.cos(t+offset)),Math.ceil(6*a),1,'#b8f7f4');
+      }
+      for(let i=0;i<3;i++){
+        const phase=(t*.34+i/3)%1;
+        const x=108+Math.sin(phase*7)*2+phase*8,y=75-32*phase;
+        c.globalAlpha=(1-phase)*.66;
+        oval(x,y,2+Math.floor(phase*6),2+Math.floor(phase*4),'#fff9df');
+      }
+      c.globalAlpha=1;
+      bridge(g.bridge);
+      if(showPath){
+        c.beginPath();
+        c.moveTo(px(g.pos.x),px(g.pos.y));
+        for(const a of g.plan)if(a.path)for(const p of a.path){
+          if(!g.bridge&&p.y<=11&&p.x>=15&&p.x<=17)c.moveTo(px(p.x),px(p.y));
+          else c.lineTo(px(p.x),px(p.y));
+        }
+        c.lineCap='round';c.lineJoin='round';c.setLineDash([5,6]);c.lineDashOffset=playing?-g.time*7:0;
+        c.lineWidth=4;c.strokeStyle='#764526a6';c.stroke();
+        c.lineWidth=2.3;c.strokeStyle=g.fleeing?'#85fff2':'#fffde3';c.stroke();
+        c.setLineDash([]);c.lineDashOffset=0;
+      }
+      if(tool){
+        for(const {x,y} of tiles)if(g.valid(tool,x,y,blockAxis)){
+          const hot=hover&&x===hover.x&&y===hover.y;
+          r(px(x)-7,px(y)-7,15,15,hot?'#fff19bee':'#187e7daa');
+          c.strokeStyle=hot?'#ffac12':'#d0fff1';c.lineWidth=1;
+          c.strokeRect(px(x)-7.5,px(y)-7.5,15,15);
+          r(px(x)-2,px(y),5,1,'#ffffff');r(px(x),px(y)-2,1,5,'#ffffff');
+        }
+        if(tool==='block'&&hover&&g.valid(tool,hover.x,hover.y,blockAxis))
+          roadblock({...hover,axis:blockAxis},true);
+      }
+      // Draw every reach indicator behind the sprites, even when enemies overlap.
+      const attackers=g.attackers;
+      if(showRange&&!tool){
+        c.save();
+        for(const e of g.enemies){
+          c.beginPath();c.arc(px(e.x),px(e.y),DeliveryEngine.range*16,0,Math.PI*2);
+          c.fillStyle=attackers.includes(e)?'#f1402640':'#fa43221c';c.fill();
+          c.lineWidth=1;c.setLineDash([4,3]);c.strokeStyle='#ac3121be';c.stroke();
+        }
+        if(g.hp>0&&!g.delivered){
+          c.beginPath();c.arc(px(g.pos.x),px(g.pos.y),DeliveryEngine.playerRange*16,0,Math.PI*2);
+          c.lineCap='round';c.setLineDash([1,5]);
+          c.lineWidth=2.5;c.strokeStyle='#095454ad';c.stroke();
+          c.lineWidth=1.2;c.strokeStyle=g.carrying||g.wood?'#bce5dfa6':'#8cfff9';c.stroke();
+        }
+        c.restore();
+      }
+      if(g.stash){
+        const a=px(g.stash.x),b=px(g.stash.y);
+        r(a-10,b-10,21,19,'#ffbd3677');
+        for(const dx of [-1,1])for(const dy of [-1,1]){
+          r(a+dx*10-(dx>0?4:0),b+dy*10,6,2,'#fff195');
+          r(a+dx*10,b+dy*10-(dy>0?4:0),2,6,'#fff195');
+        }
+        if(g.stash.item==='wood')logs(a,b);
+      }
+      if(g.cargo){
+        const a=px(g.cargo.x),b=px(g.cargo.y);
+        oval(a,b+4,10,4,'#5b341d80');
+        crate(a,b+5);
+      }
+      if(g.block)roadblock(g.block,false);
+      for(const e of g.enemies){
+        const close=attackers.includes(e), chasing=e.alert&&!close;
+        const a=px(e.x),b=px(e.y);
+        if(tool==='enemy')continue;
+        const stride=chasing?Math.sin(g.time*15):0;
+        if(chasing&&e.next){
+          const dx=Math.sign(e.next.x-e.x),dy=Math.sign(e.next.y-e.y);
+          for(let i=0;i<3;i++){
+            const trail=(g.time*18+i*5)%15;
+            oval(Math.round(a-dx*(9+trail)+dy*stride*3),Math.round(b+3-dy*(9+trail)+dx*stride*3),2,1,'#fff1c1');
+          }
+        }
+        const tight=g.enemies.some(q=>q!==e&&Math.hypot(q.x-e.x,q.y-e.y)<1.8);
+        if(tight){
+          c.save();c.translate(a,b);c.scale(.66,.66);enemy(0,5);
+          c.restore();
+          r(a-7,b-12,14,3,ink);r(a-6,b-11,Math.ceil(12*e.hp/DeliveryEngine.enemyMax),1,'#ff5454');
+        }else{
+          enemy(a,b+5+Math.round(chasing?stride*2:Math.sin(t*4)));
+          r(a-13,b-23,26,5,ink);r(a-12,b-22,Math.ceil(24*e.hp/DeliveryEngine.enemyMax),3,'#ff5454');
+        }
+        if(!tight&&(chasing||(close&&e.fireIn<.38))) {
+          r(a-2,b-32,4,7,ink);r(a-1,b-32,2,4,'#fff251');r(a-1,b-27,2,2,'#fff251');
+        }
+      }
+      const x=px(g.pos.x), y=px(g.pos.y)+4;
+      if(g.fleeing){
+        const next=g.plan[0].path[1]||g.pos;
+        for(let i=0;i<4;i++){
+          const k=(g.time*46+i*5)%19+6;
+          r(x-Math.sign(next.x-g.pos.x)*k-3,y-Math.sign(next.y-g.pos.y)*k-i*4,6,2,'#ccfff3');
+        }
+      }
+      c=spriteCtx;c.clearRect(0,0,60,36);
+      courier(30,30,playing&&(g.plan[0]?.kind==='move'||g.fleeing)? [0,1,0,2][Math.floor(g.time*(g.fleeing?15:8))%4]:0,g.carrying,g.wood);
+      c=surface;c.drawImage(sprite,x-35,y-35,70,42);
+      if(g.fighting){
+        r(x-13,y-37,26,5,ink);r(x-12,y-36,Math.ceil(24*g.hp/100),3,'#43efbc');
+      }else if(!g.delivered&&g.hp>0){
+        if(g.cargo&&Math.abs(g.pos.x-g.cargo.x)<.65&&g.pos.y-g.cargo.y>=1&&g.pos.y-g.cargo.y<2.6){
+          crate(px(g.cargo.x),px(g.cargo.y)+1);
+        }
+        if(g.plan[0]?.kind!=='move'&&g.progress>0){
+          r(x-12,y-38,24,5,ink);r(x-11,y-37,Math.round(22*g.progress),3,'#ffde46');
+        }else{
+          const yy=y-43+Math.round(Math.sin(t*3)*1.7);
+          for(let j=0;j<=7;j++)r(x-7+j,yy+j,15-2*j,4,ink);
+          for(let j=0;j<=5;j++)r(x-5+j,yy+j+2,11-2*j,1,j===0?'#fff8a0':'#ffcc23');
+        }
+      }else if(g.delivered)crate(x+14,y);
+      if(!tool&&(attackers.length||g.fighting)&&g.hp>0&&!g.delivered){
+        const aim=attackers.map(e=>[e,g.pos,true]);
+        if(g.fighting)aim.push([g.pos,g.target,false]);
+        for(const [from,to,hostile] of aim){
+          const a=px(from.x), b=px(from.y)-8;
+          c.save();c.translate(a,b);c.rotate(Math.atan2(to.y-from.y,to.x-from.x));
+          const recoil=g.shots.some(s=>(s.source==='enemy')===hostile&&(!hostile||s.id===from.id)&&g.time-s.start<.10)?-3:0;
+          r(4+recoil,-3,12,7,'#1a2131');r(5+recoil,-2,10,3,'#8090a5');
+          r(6+recoil,-1,6,2,hostile?'#ff6640':'#66ffe2');
+          if(recoil)oval(16,0,3,3,'#fff27e');
+          c.restore();
+        }
+      }
+      // Keep removal buttons accessible even at the limit and next to the courier.
+      if(tool==='enemy'){
+        for(const e of g.enemies){
+          const a=px(e.x),b=px(e.y);
+          r(a-7,b-7,15,15,'#951e34');c.strokeStyle='#fff1ae';c.lineWidth=1;
+          c.strokeRect(a-7.5,b-7.5,15,15);
+          for(let j=-3;j<=3;j++){r(a+j,b+j,2,2,'#fff');r(a-j,b+j,2,2,'#fff')}
+        }
+        return;
+      }
+      for(const shot of g.shots){
+        const f=(g.time-shot.start)/(shot.end-shot.start), hostile=shot.source==='enemy';
+        const color=hostile?'#ff4f26':'#3afffa';
+        for(let i=3;i>=0;i--){
+          const v=Math.max(0,f-i*.07);
+          const a=px(shot.from.x+(shot.to.x-shot.from.x)*v);
+          const b=px(shot.from.y+(shot.to.y-shot.from.y)*v)-8-6*Math.sin(v*Math.PI);
+          if(i===0)oval(a,b,4,4,hostile?'#941735':'#145887');
+          oval(a,b,3-i,3-i,color);
+          if(i===0)r(a-1,b-1,3,3,'#fffedf');
+        }
+      }
+      for(const hit of g.hits){
+        const age=g.time-hit.time;
+        if(age>.58)continue;
+        const a=px(hit.to.x),b=px(hit.to.y)-10;
+        c.save();
+        if(age<.2){
+          for(let i=0;i<8;i++){
+            const d=4+age*56;
+            r(a+d*Math.cos(i*.785),b+d*Math.sin(i*.785),3,3,i%2?'#fffbed':'#ffaf14');
+          }
+        }
+        c.font='bold 11px monospace';c.textAlign='center';c.lineWidth=3;
+        c.strokeStyle=ink;c.fillStyle=hit.source==='enemy'?'#ff9284':'#fff9ad';
+        c.strokeText('-'+hit.damage,a,b-12-age*34);c.fillText('-'+hit.damage,a,b-12-age*34);c.restore();
+      }
+    }
+    return {draw,tiles};
+  }
+  globalThis.Landscape={setup,icon};
+})();
+</script>
+<script>// Map a movement to its destination, and each subsequent operation to
+// the place where the courier performs it. Paths are consumed in-place.
+(() => {
+  const pixel=p=>({x:136+p.x*16,y:72+p.y*16});
+  function locate(game,offset){
+    let point=game.pos;
+    return game.plan.map((step,i)=>{
+      if(step.path?.length)point=step.path.at(-1);
+      return {step,n:offset+i+1,label:step.label,...pixel(point)};
+    });
+  }
+
+  // Stack coincident actions in a row, then reserve nearby free space.
+  function layout(list,size){
+    const groups=new Map(),reserved=[];
+    for(const p of list){
+      const k=p.x+','+p.y;
+      if(!groups.has(k))groups.set(k,[]);
+      groups.get(k).push(p);
+    }
+    for(const group of groups.values()){
+      const {x,y}=group[0],w=group.length*size;
+      const mid=Math.max(w/2+4,Math.min(764-w/2,x));
+      const down=y<270;
+      let cy;
+      for(let i=0;i<16;i++){
+        cy=y+(down===!(i%2)?1:-1)*(size*1.22+Math.floor(i/2)*size);
+        if(cy<65||cy>405)continue;
+        if(!reserved.some(q=>Math.abs(q.y-cy)<size&&Math.abs(q.x-mid)<(q.w+w)/2))break;
+      }
+      reserved.push({x:mid,y:cy,w});
+      group.forEach((p,i)=>{p.cx=mid+(i-(group.length-1)/2)*size;p.cy=cy});
+    }
+  }
+  const dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+  function changes(before,after){
+    const remaining=new Set(before),pairs=[];
+    // Preserve recurring actions at the same position before matching moves.
+    for(const exact of [true,false])for(const b of after){
+      if(pairs.some(p=>p.b===b))continue;
+      const a=[...remaining].filter(a=>a.label===b.label&&(!exact||dist(a,b)<.1))
+        .sort((a,c)=>dist(a,b)-dist(c,b))[0];
+      if(a){remaining.delete(a);pairs.push({a,b})}
+    }
+    // Bridge and ford are alternative locations for the same crossing.
+    const crossing=p=>['橋を渡る','浅瀬を渡る'].includes(p.label);
+    for(const b of after.filter(crossing)){
+      const a=[...remaining].find(crossing);
+      if(a&&!pairs.some(p=>p.b===b)){remaining.delete(a);pairs.push({a,b})}
+    }
+    const removed=Array.from(remaining,a=>({a,text:'削除　'+a.n+' '+a.label}));
+    const kept=[],updates=[];
+    for(const b of after){
+      const a=pairs.find(p=>p.b===b)?.a;
+      if(!a){updates.push({b,text:'追加　'+b.n+' '+b.label});continue}
+      const move=dist(a,b)>.1;
+      const changedPath=a.step.path?.slice(1).map(p=>p.x+','+p.y).join('/')!==
+        b.step.path?.slice(1).map(p=>p.x+','+p.y).join('/');
+      const slide=Math.hypot(a.cx-b.cx,a.cy-b.cy);
+      if(!move&&a.n===b.n&&!changedPath&&slide<.1){kept.push(b);continue}
+      const num=a.n===b.n?b.n:a.n+' → '+b.n;
+      const type=move?'場所変更':changedPath?'経路変更':a.n!==b.n?'順番変更':'番号の整列';
+      const label=a.label===b.label?b.label:a.label+' → '+b.label;
+      updates.push({a,b,slide,text:type+'　'+num+' '+label});
+    }
+    const moves=updates.filter(e=>e.slide>1);
+    return {kept,events:[...moves,...removed,...updates.filter(e=>!moves.includes(e))]};
+  }
+  class Markers{
+    constructor(root,select,highlight){
+      this.root=root;
+      root.innerHTML='<svg viewBox="0 0 768 448" aria-hidden="true"></svg><div class="pinLayer"></div><div class="pinHint" hidden></div><div class="diffBar" hidden><span></span><button type="button">スキップ »</button></div>';
+      this.svg=root.querySelector('svg');
+      this.layer=root.querySelector('.pinLayer');
+      this.hint=root.querySelector('.pinHint');
+      this.bar=root.querySelector('.diffBar');
+      this.bar.querySelector('button').onclick=()=>this.finish();
+      this.select=select;this.highlight=highlight;
+      this.clear();
+    }
+    clear(){
+      this.game=null;this.items=[];this.last=null;this.active=false;
+      this.bar.hidden=true;this.hint.hidden=true;this.layer.replaceChildren();this.svg.replaceChildren();
+    }
+    sync(g,animate=true){
+      if(this.game!==g)this.clear();
+      if(this.game===g&&this.count===g.replans&&this.head===g.plan[0])return;
+      const changed=this.game===g&&this.count!==g.replans;
+      const old=this.items;
+      const offset=changed?0:Math.max(0,(old.find(p=>p.step===g.plan[0])?.n||1)-1);
+      this.game=g;this.count=g.replans;this.head=g.plan[0];
+      this.items=locate(g,offset);
+      this.hint.hidden=true;
+      this.size=Math.min(41,Math.max(25,16000/Math.max(1,this.root.clientWidth)));
+      layout(this.items,this.size);
+      if(!changed&&old.length){
+        for(const item of this.items){
+          const prior=old.find(p=>p.step===item.step);
+          if(prior){item.cx=prior.cx;item.cy=prior.cy}
+        }
+      }
+      this.finish();
+      if(changed&&animate){
+        const completed=old.findIndex(p=>p.step===g.lastCompleted);
+        const diff=changes(old.slice(completed+1),this.items);
+        if(diff.events.length){
+          this.animate(diff);
+          return diff.events.map(e=>e.text);
+        }
+      }
+    }
+    animate(diff){
+      this.last=diff;
+      this.elapsed=0;this.active=true;this.hint.hidden=true;
+      this.index=0;
+      this.tick(0);
+    }
+    finish(){
+      this.active=false;this.last=null;this.bar.hidden=true;
+      this.draw(this.items);
+      this.highlight?.(null);
+    }
+    tick(dt){
+      if(!this.active)return;
+      this.elapsed+=dt;
+      const {events,kept}=this.last;
+      const i=this.index;
+      const {a,b,text,slide}=events[i];
+      const moving=slide>1;
+      const duration=moving?Math.min(3.2,1.45+slide/145):.58;
+      const start=moving ? .35:0, end=moving ? .55 : .18;
+      if(this.elapsed>=start+duration+end){
+        this.elapsed=0;
+        if(++this.index===events.length)this.finish();
+        else this.tick(0);
+        return;
+      }
+      const t=Math.max(0,Math.min(1,(this.elapsed-start)/duration));
+      const f=t*t*(3-2*t);
+      const pin={...(t<1?a||b:b||a),tone:!a?'added':!b?'removed':'moving'};
+      if(a&&b)for(const k of ['x','y','cx','cy'])pin[k]=a[k]+(b[k]-a[k])*f;
+      pin.alpha=!a ? .2+.8*f : !b ? 1-.85*f : 1;
+      this.bar.hidden=false;
+      this.bar.firstChild.textContent=(i+1)+'/'+events.length+'　'+text;
+      this.highlight?.(b?.n);
+      this.draw([...kept,...events.map((e,j)=>j<i?e.b:j>i?e.a:null).filter(Boolean),pin]);
+      if(moving){
+        const radius=this.size/2;
+        this.svg.insertAdjacentHTML('beforeend',
+          '<circle class="origin" cx="'+a.cx+'" cy="'+a.cy+'" r="'+radius+'"/>'+
+          '<circle class="destination" cx="'+b.cx+'" cy="'+b.cy+'" r="'+radius+'"/>'+
+          '<line class="trail" x1="'+a.cx+'" y1="'+a.cy+'" x2="'+pin.cx+'" y2="'+pin.cy+'"/>');
+      }
+      if(a?.step.path){
+        const route=a.step.path.map(p=>{const q=pixel(p);return q.x+','+q.y}).join(' ');
+        this.svg.insertAdjacentHTML('afterbegin','<polyline class="oldRoute" points="'+route+'"/>');
+      }
+    }
+    focus(n){
+      const item=this.items.find(p=>p.n===n);
+      this.hint.hidden=!item||this.active;
+      if(item)this.hint.textContent=item.n+'　'+item.label;
+      for(const btn of this.layer.children)btn.classList.toggle('linked',+btn.dataset.n===n);
+      this.highlight?.(n);
+    }
+    draw(pins){
+      this.svg.innerHTML=pins.map(p=>'<line x1="'+p.x+'" y1="'+p.y+'" x2="'+p.cx+'" y2="'+p.cy+'"/><circle cx="'+p.x+'" cy="'+p.y+'" r="3"/>').join('');
+      const buttons=pins.map(p=>{
+        const el=document.createElement('button');
+        el.className='planPin '+(p.tone||(p===this.items[0]?'nextPin':''));
+        el.textContent=p.n;el.dataset.n=p.n;
+        el.setAttribute('aria-label',p.n+' '+p.label);
+        el.style.cssText='left:'+p.cx/7.68+'%;top:'+p.cy/4.48+'%;width:'+(this.size-2)/7.68+'%;opacity:'+(p.alpha??1);
+        el.disabled=this.active;
+        el.onpointerenter=el.onfocus=()=>this.focus(p.n);
+        el.onpointerleave=el.onblur=()=>this.focus(null);
+        el.onclick=()=>this.select(p);
+        return el;
+      });
+      this.layer.replaceChildren(...buttons);
+    }
+  }
+  globalThis.PlanMarkers=Markers;
+})();
+</script>
+<script>// Replay one test scenario in three synchronized instances of the actual game.
+(() => {
+  'use strict';
+  const $=s=>document.querySelector(s);
+  const costs=DeliveryCosts,r=CostResults,engine=DeliveryEngine;
+  const models={base:null,initial:costs.initial,learned:costs.model};
+  const names={base:'標準 GOAP',initial:'学習前NN',learned:'学習済みNN'};
+  const dialog=$('#evaluation'),play=$('#playBoth');
+  const policyPanel=PolicyMonitor.attach($('#trialPolicy'));
+  const initialCounter=PolicyMonitor.counter($('#initialCount')), trainedCounter=PolicyMonitor.counter($('#trialCount'));
+  const modes=Object.keys(names),scene=r.example.scene;
+  const count=n=>n.toLocaleString('ja-JP')+'回';
+  const signed=(n,places)=>(n<0?'−':n>0?'+':'')+Math.abs(n).toFixed(places);
+  let views,pair,frameId,running=false,ticks,previous,pending;
+
+  function makeGame(mode,edits=[],scene={}){
+    const g=engine.createSession({...scene,costModel:models[mode]});
+    for(const args of edits)g.intervene(...args);
+    return g;
+  }
+  function showWeights(game){
+    const mode=modes.find(k=>models[k]===game.costModel);
+    $('#weightTitle').textContent='現在のプランの倍率　'+names[mode];
+    $('#weightList').replaceChildren();
+    costs.keys.forEach((k,i)=>{
+      const dt=document.createElement('dt'),dd=document.createElement('dd');
+      const w=game.weights[k];
+      dt.textContent=costs.labels[i];
+      dd.textContent='× '+w.toFixed(2)+'　→　'+(costs.base[i]*w).toFixed(2);
+      $('#weightList').append(dt,dd);
+    });
+  }
+  function row(body,cells,highlight=false){
+    const tr=document.createElement('tr');
+    if(highlight)tr.className='highlight';
+    for(const value of cells){
+      const td=document.createElement('td');
+      td.textContent=value;tr.append(td);
+    }
+    $(body).append(tr);
+  }
+  function eventLabel({tick,args}){
+    const [type,,,axis]=args;
+    const change={
+      bridge:scene.bridge?'橋が崩落':'橋が復旧',
+      enemy:'敵を追加',
+      cargo:'物資を移動',
+      block:(axis==='vertical'?'縦':'横')+'3マスを通行止め'
+    };
+    return Number((tick*engine.tick).toFixed(2))+'秒で'+change[type];
+  }
+  function populate(){
+    const {base,learned,paired:p,settings:s}=r;
+    $('#baseMean').textContent=base.avg.toFixed(2);
+    $('#rlMean').textContent=learned.avg.toFixed(2);
+    $('#difference').textContent='標準比 '+signed((learned.avg/base.avg-1)*100,1)+'%';
+    $('#sampleCount').textContent='テスト '+count(base.count)+' の平均再計画回数';
+    const labels={vertical:'縦3マス規制',horizontal:'横3マス規制',bridge:'橋の崩落',cargo:'物資の移動',enemy:'敵の追加'};
+    for(const [kind,group] of Object.entries(r.groups)){
+      const change=k=>modes.map(m=>count(group[m][k])).join(' → ');
+      row('#byIntervention',[labels[kind],change('total'),change('wins')]);
+    }
+    for(const key of modes){
+      const a=r[key];
+      row('#scoreRows',[names[key],count(a.total),a.avg.toFixed(2)+'回',count(a.wins),signed(a.reward,3)],key==='learned');
+      row('#reasons',[names[key],count(a.contact),count(a.crossing),count(a.edit),a.time.toFixed(1)+'秒'],key==='learned');
+    }
+    $('#pairedResults').textContent=`3方式とも配送に成功した${count(p.base.count)}の平均再計画回数は学習前後で ${p.base.avg.toFixed(2)} → ${p.learned.avg.toFixed(2)} 回。減少 ${count(p.less)}、同数 ${count(p.equal)}、増加 ${count(p.more)}。`;
+    $('#methodInfo').textContent=`橋の崩落、物資の移動、敵の追加、縦3マスの通行止め、横3マスの通行止めを各${count(base.count/5)}試しました。初期配置や介入時刻をランダムに決め、3方式で同じ条件を使いました。介入は配送ごとに1回で、制限時間は${s.timeout}秒です。`;
+    $('#rewards').textContent=`1回の更新で${s.batchSize}通りの条件を各${count(s.samples)}試し、計${count(s.updates)}更新しました。同じ条件で行った他の${count(s.samples-1)}の結果を基準に、各計画の方策損失を「−（その後の累積報酬 − 基準値）× 選んだ値の対数確率密度」とします。これを線形層まで逆伝播し、Adam で更新します。`;
+    $('#fitting').textContent=`下表は検証結果です。更新${count(r.update)}の時点でのモデルを採用しました。`;
+    for(const h of r.history)row('#validationRows',[count(h.update),signed(h.reward,3),h.avg.toFixed(2)+'回',count(h.wins)+' / '+count(h.count)],h.update===r.update);
+    $('#exampleTitle').textContent='学習済みNNで再計画が最も減った例　#'+r.example.id;
+    $('#setupLabel').textContent=`初期の敵 ${scene.enemies.length}体・${eventLabel(scene.event)}`;
+  }
+
+  const finished=g=>g.status!=='active'||ticks*engine.tick>=r.settings.timeout;
+  const done=()=>pair.every(finished);
+  function pause(){
+    running=false;cancelAnimationFrame(frameId);
+  }
+  function reset(){
+    pause();pending=0;ticks=0;
+    pair=modes.map(m=>makeGame(m,[],scene));
+    paint();
+  }
+  function paint(){
+    const sliding=views.some(v=>v.pins.active);
+    initialCounter(pair[1]);
+    trainedCounter(pair[2]);
+    policyPanel.update(pair[2]);
+    pair.forEach((g,i)=>{
+      const v=views[i];
+      v.pins.sync(g,running&&!finished(g));
+      v.map.draw(g,g.time,{showPath:true,playing:running&&!sliding&&!finished(g)});
+      const state=g.delivered?'配送完了':g.status==='lost'?'配送失敗':g.status==='waiting'?'経路なし':
+        finished(g)?'時間切れ':v.pins.active?'再計画中':g.plan[0]?.label||'準備中';
+      v.now.textContent=state;
+      v.now.classList.toggle('failed',finished(g)&&!g.delivered);
+      v.count.textContent='再計画 '+g.replans+' 回';
+      v.detail.textContent='敵 '+count(g.counts.contact)+'　渡河 '+count(g.counts.crossing)+'　介入 '+count(g.counts.edit)+'　｜　HP '+g.hp+'　'+g.time.toFixed(1)+' 秒';
+    });
+    const d=pair[2].replans-pair[0].replans;
+    const reward=g=>signed((g.delivered?1:-1)-0.1*g.replans,1);
+    $('#trialDifference').textContent=done()?
+      '再計画　'+pair.map(g=>count(g.replans)).join(' → ')+'　｜　累積報酬　'+pair.map(reward).join(' → '):
+      '同じ条件で3方式を比較します。'+(ticks?'学習前後の差は '+(d>0?'+':'')+d+' 回。':'番号を押すと行動を確認できます。');
+    play.textContent=done()?'再プレイ 4×':running?'一時停止':'同時再生 4×';
+    $('#endBoth').disabled=done();
+  }
+  function advance(){
+    for(const g of pair){
+      if(finished(g))continue;
+      if(ticks===scene.event.tick)g.intervene(...scene.event.args);
+      g.update(engine.tick);
+    }
+    ticks++;
+  }
+  function frame(now){
+    if(!running||!dialog.open)return;
+    const dt=document.hidden||$('#policyHistory').open?0:Math.min(120,now-previous)/1000;
+    previous=now;
+    if(views.some(v=>v.pins.active)){
+      views.forEach(v=>v.pins.tick(dt));
+    }else{
+      pending+=dt*4;
+      while(pending>=engine.tick&&!done()){
+        advance();pending-=engine.tick;
+        if(pair.some((g,i)=>g.replans!==views[i].pins.count)){pending=0;break}
+      }
+    }
+    if(done())pause();
+    paint();
+    if(running)frameId=requestAnimationFrame(frame);
+  }
+  function revealMonitor(){
+    // Keep the controls, all maps and the NN panel together when there is room.
+    const body=dialog.querySelector('.dialogBody');
+    const top=body.getBoundingClientRect().top;
+    const controls=dialog.querySelector('.trialTools').getBoundingClientRect().top;
+    const bottom=$('#trialPolicy').getBoundingClientRect().bottom+5;
+    const offset=Math.min(controls-top,bottom-top-body.clientHeight);
+    if(offset>0)body.scrollTop+=offset;
+  }
+  play.onclick=()=>{
+    if(done())reset();
+    if(running)pause();
+    else{running=true;previous=performance.now();frameId=requestAnimationFrame(frame)}
+    paint();
+    if(running)revealMonitor();
+  };
+  $('#resetBoth').onclick=reset;
+  $('#endBoth').onclick=()=>{
+    pause();
+    views.forEach(v=>v.pins.finish());
+    while(!done())advance();
+    paint();
+    revealMonitor();
+  };
+  $('#evalClose').onclick=()=>dialog.close();
+  dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+  dialog.onclose=pause;
+  function open(){
+    if(!views){
+      populate();
+      views=modes.map((_,i)=>{
+        const get=selector=>$('#run'+i).querySelector(selector);
+        const pins=new PlanMarkers(get('.markers'),p=>{
+          pause();paint();pins.focus(p.n);
+          $('#trialDifference').textContent=names[modes[i]]+'　'+p.n+'　'+p.label+'　コスト '+p.step.cost.toFixed(2);
+        });
+        return {pins,map:Landscape.setup(get('canvas'),engine.roadLines),now:get('.now'),
+          count:get('.numReplans'),detail:get('.breakdown')};
+      });
+    }
+    dialog.showModal();$('#evaluation .dialogBody').scrollTop=0;
+    reset();
+  }
+  globalThis.CostComparison={open,makeGame,showWeights};
+})();
+</script>
+<script>(() => {
+  'use strict';
+  const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
+  const paths = {
+    compare:'M3 3H21V21H3ZM12 3V21M7 8V16M17 11V16',
+    play: 'M6 4L20 12 6 20Z',
+    pause: 'M6 4H10V20H6ZM14 4H18V20H14Z',
+    clock:'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12ZM12 6V12L16 14',
+    expand:'M3 9V3H9M15 3H21V9M3 15V21H9M15 21H21V15',
+    shrink:'M9 3V9H3M21 9H15V3M3 15H9V21M15 21V15H21',
+    reset:'M3 11A9 9 0 1 1 5 18M3 4V11H10',
+    path:'M7 18A2.5 2.5 0 1 1 2 18A2.5 2.5 0 1 1 7 18H16A3 3 0 1 0 16 12H8A3 3 0 1 1 8 6H17A2.5 2.5 0 1 1 22 6A2.5 2.5 0 1 1 17 6Z',
+    steps:'M2.5 5L4 6.5L7 3M11 5H21M2.5 12L4 13.5L7 10M11 12H21M2.5 19L4 20.5L7 17M11 19H21',
+    flag:'M5 21V4C10 0 14 8 21 4V14C14 18 10 10 5 14',
+    terminal:'M4 5L11 12L4 19M13 19H21',
+    bolt:'M14 2L4 14H11L10 22L20 9H13Z',
+    close:'M6 6L18 18M6 18L18 6',check:'M4 12L9 17L20 6'
+  };
+  function icon(name){
+    const filled=['play','pause','bolt'].includes(name);
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="'+(filled?'currentColor':'none')+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>';
+  }
+  all('[data-i]').forEach(i=>i.outerHTML=icon(i.dataset.i));
+  all('[data-art]').forEach(el=>Landscape.icon(el.dataset.art,el));
+  const world=$('#world'),map=Landscape.setup(world,DeliveryEngine.roadLines);
+  const tools=all('[data-tool]'),modal=$('#modal');
+  const axisButtons=all('[data-axis]');
+  let blockAxis='vertical';
+  const clock=t=>[Math.floor(t/60),Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':');
+  const dialogOpen=()=>modal.open||$('#evaluation').open||$('#policyHistory').open;
+  const policyPanel=PolicyMonitor.attach($('#livePolicy'));
+  const costModes=all('[data-cost]');
+  let mode='base', setup=[];
+  let linked;
+  const pins=new PlanMarkers($('#pins'),p=>describe(p.label),n=>{
+    if(linked===n)return;
+    linked=n;
+    const rows=$('#steps').children;
+    for(const row of rows)row.classList.remove('linked');
+    if(n&&rows[n-1]){
+      const row=rows[n-1],box=$('#stepsWrap');
+      row.classList.add('linked');
+      if(pins.active||!row.matches(':hover')){
+        const top=row.offsetTop;
+        if(top<box.scrollTop||top+row.offsetHeight>box.scrollTop+box.clientHeight)
+          box.scrollTop=top-box.clientHeight/2;
+      }
+    }
+  });
+  function describe(label){
+    dialog('catalog');
+    const dt=all('#catalog dt').find(el=>el.innerHTML.split('<br>').includes(label));
+    if(dt){
+      $('#modalTitle').textContent=label+' の説明';
+      dt.classList.add('selected');dt.nextElementSibling.classList.add('selected');
+      dt.scrollIntoView({block:'center'});
+    }
+  }
+  const playing=()=>!pins.active&&running&&!tool&&!dialogOpen()&&!game.delivered&&game.hp>0&&!document.hidden;
+  let pending=0;
+  let game, schedule, running=false, rate=1, tool=null, hover=null, showPath=true;
+  let log=[], seen=0, toastTimer;
+  function toast(msg,stay=false){
+    clearTimeout(toastTimer);
+    const el=$('#notice');el.textContent=msg;el.hidden=!msg;
+    if(msg&&!stay)toastTimer=setTimeout(()=>{el.hidden=true},2300);
+  }
+  function logRow({time,text,style}){
+    const row=document.createElement('div');
+    row.className='logLine '+style;
+    const stamp=document.createElement('time');stamp.textContent=clock(time);
+    const desc=document.createElement('span');desc.textContent=text;
+    row.append(stamp,desc);return row;
+  }
+  function add(text,style='',time=game.time){
+    const item={time,text,style};
+    log.push(item);
+    const feed=$('#feed');
+    feed.append(logRow(item));feed.scrollTop=feed.scrollHeight;
+  }
+  function readEvents(style=''){
+    for(;seen<game.events.length;seen++){
+      const event=game.events[seen];
+      add(event.text,event.text.includes('→')?'plan':style,event.time);
+    }
+  }
+  function explainRoute(){
+    const costs=game.compareRoutes();
+    if(!costs)return;
+    const label=game.bridge?'橋':'橋を修理';
+    add('コスト比較　'+label+' '+(costs.bridge??'不可')+' ／ 浅瀬 '+(costs.ford??'不可'),'plan');
+  }
+  function reset(edits=[]){
+    setup=edits;pending=0;
+    game=CostComparison.makeGame(mode,setup);
+    running=false;tool=null;hover=null;log=[];seen=0;
+    schedule=game.plan.slice();$('#feed').replaceChildren();
+    toast('');
+    readEvents();
+    explainRoute();
+    render();
+  }
+  function updatePlan(){
+    const el=$('#steps'), next=game.plan[0];
+    el.replaceChildren();
+    el.classList.toggle('long',schedule.length>5);
+    if(!schedule.length){
+      el.innerHTML='<p class="blocked">'+(game.routeError||'経路が見つかりません')+'。通行止めや橋の状態を変えると再計画します。</p>';
+    }
+    const n=schedule.length-game.plan.length;
+    schedule.forEach((a,i)=>{
+      const item=document.createElement('li');
+      item.className=i<n?'done':a===next?'current':'';
+      item.innerHTML='<span class="num">'+(i<n?icon('check'):i+1)+'</span><span>'+a.label+'</span>';
+      item.tabIndex=0;item.setAttribute('role','button');
+      item.onclick=()=>describe(a.label);
+      item.onkeydown=e=>{if(e.key==='Enter'||e.code==='Space'){e.preventDefault();e.stopPropagation();item.click()}};
+      item.onpointerenter=()=>{if(!pins.active)pins.focus(i+1)};
+      item.onpointerleave=()=>{if(!pins.active)pins.focus(null)};
+      item.title='コスト '+(Math.round(a.cost*10)/10);
+      if(a===next){
+        const label=game.hp===0?'敗北':playing()?'実行中':game.time>0?'停止中':'次の行動';
+        item.insertAdjacentHTML('beforeend','<span class="badge">'+label+'</span><span class="bar"></span>');
+      }
+      el.append(item);
+    });
+    $('#changes').textContent=game.replans;
+    const d=game.decision,route=game.routeDecision;
+    $('#decision').hidden=!d&&!route;
+    if(d&&(!route||d.time>=route.time)){
+      $('#decision').innerHTML='<b>GOAP の判断　'+d.choice+'</b><span>HP '+d.hp+'　敵 '+d.count+'体</span>'+
+        '<div>交戦 '+d.fight+'　／　逃走 '+d.escape+(d.risky?'　交戦リスク大':'')+'</div>';
+    }else if(route){
+      $('#decision').innerHTML='<b>GOAP　'+route.label+'</b><span>'+clock(route.time)+'</span>'+
+        '<div>'+(route.bridge?'判断時の橋は健在':'判断時の橋は崩落')+'</div>';
+    }
+    const box=$('#stepsWrap'),current=$('.current');
+    if(current){
+      const offset=current.getBoundingClientRect().top-box.getBoundingClientRect().top;
+      if(n===0)box.scrollTop=0;
+      else if(offset+current.offsetHeight*1.7>box.clientHeight||offset<0)box.scrollTop+=offset-current.offsetHeight;
+    }else box.scrollTop=box.scrollHeight;
+  }
+  const options={
+    cargo:['物資を移動','物資の移動先'],
+    block:['通行止め','3マスの中心','規制を解除'],
+    enemy:['敵を配置','敵の出現場所','敵を撤去']
+  };
+  function render(){
+    policyPanel.update(game);
+    $('#pins').hidden=!!tool||!showPath||game.delivered||game.hp<=0;
+    if(!tool){
+      const changes=pins.sync(game,showPath&&!game.delivered&&game.hp>0);
+      if(changes)add('計画の変更　'+changes.join(' ／ '),'plan');
+    }
+    const lost=game.status==='lost',done=game.delivered||lost, waiting=game.status==='waiting';
+    for(const b of costModes){
+      b.setAttribute('aria-pressed',String(b.dataset.cost===mode));
+      b.disabled=running||!!game.time||!!tool;
+      b.title=b.disabled?'リセットしてから方式を変更できます':'開始前に切り替えできます';
+    }
+    const play=$('#play');
+    play.innerHTML=done?icon('reset')+'もう一度':running?icon('pause')+'一時停止':icon('play')+(game.time>0?'再開':'スタート');
+    play.disabled=!!tool&&tool!=='enemy';
+    if(tool==='enemy'&&running)play.innerHTML=icon('play')+'再開';
+    const s=$('#status');
+    s.dataset.state=done?'done':tool||waiting||!playing()?'pause':'run';
+    const live=game.fleeing?'逃走中':game.unloading?'荷下ろし中':game.fighting?'交戦中':game.pursuing?'敵が追跡中':game.plan[0]?.kind==='recover'?'回収中':'配送中';
+    s.textContent=lost?'配送失敗':done?'配送完了':tool?'配置中':pins.active?'再計画中':waiting?'経路なし':playing()?live:game.time>0?'一時停止':'待機中';
+    s.classList.toggle('alert',playing()&&(game.pursuing||game.fighting||game.unloading));
+    $('#result').hidden=!done;
+    if(done)$('#result div').innerHTML=lost?icon('close')+'配送失敗':icon('check')+'配送完了！';
+    $('#result').classList.toggle('lost',lost);
+    if(done)$('#result span').textContent='配送時間 '+clock(game.time)+'　再計画 '+game.replans+'回';
+    world.classList.toggle('placing',!!tool);
+    for(const btn of tools){
+      const k=btn.dataset.tool, undo=k==='bridge'?!game.bridge:k==='block'&&!!game.block;
+      btn.disabled=done;
+      btn.classList.toggle('changed',undo);
+      btn.setAttribute('aria-pressed',k===tool?'true':'false');
+      if(k==='enemy'){
+        btn.querySelector('span').textContent=(tool===k?'配置完了':'敵を配置')+' '+game.enemies.length+'/'+DeliveryEngine.maxEnemies;
+        continue;
+      }
+      btn.querySelector('span').textContent=k===tool?'キャンセル':k==='bridge'?(undo?'橋を直す':'橋を壊す'):options[k][undo?2:0];
+    }
+    $('#blockAxis').hidden=tool!=='block';
+    $('#instructions').textContent=tool==='enemy'?'＋で追加、敵を押して撤去。配置完了で戻る':tool==='block'?'向きを選び、中心の「＋」を押してください':tool?'道の「＋」を選んでください':done?'「もう一度」で再挑戦できます':'マップに変化を起こして計画を変えよう';
+    updatePlan();updateMeter();
+  }
+  function updateMeter(){
+    const timer=$('#timer time'), text=clock(game.time);
+    if(timer.textContent!==text)timer.textContent=text;
+    if($('#hp').textContent!==String(game.hp))$('#hp').textContent=game.hp;
+    $('#pack').classList.toggle('danger',game.hp<=30);
+    const item=game.carrying?'物資 1/1':game.wood?'木材 1/1':game.stash?'仮置き中 0/1':'空き 0/1';
+    if($('#item').textContent!==item)$('#item').textContent=item;
+    const bar=$('.bar');
+    if(bar)bar.style.width=game.progress*100+'%';
+  }
+  function togglePlay(){
+    if(pins.active)pins.finish();
+    if(tool==='enemy'){
+      selectTool('enemy');
+      if(running)return;
+    }
+    if(tool||dialogOpen())return;
+    if(game.delivered||game.hp===0)reset();
+    running=!running;
+    if(running&&!game.time)add('配送を開始しました');
+    if(!running)add('一時停止しました');
+    else if(game.time)add('配送を再開しました');
+    render();
+  }
+  function intervene(type,x,y){
+    const args=type==='block'&&x!=null?[type,x,y,blockAxis]:[type,x,y];
+    const error=game.intervene(...args);
+    if(error){toast(type==='enemy'&&game.enemies.length>=DeliveryEngine.maxEnemies?error:error+'　道の「＋」を選択',true);return}
+    if(!game.time)setup.push(args);
+    hover=null;readEvents('notice');
+    if(tool==='enemy'){
+      schedule=game.plan.slice();
+      toast(enemyHint(),true);
+      render();return;
+    }
+    tool=null;
+    schedule=game.plan.slice();
+    if(!schedule.length)toast('経路なし　通行止めや橋を確認してください',true);
+    else {
+      const change=game.plan.find(a=>['fight','repair'].includes(a.kind)||a.label==='浅瀬を渡る');
+      const desc=game.fleeing?'荷物を持って逃走':change?{repair:'木材で橋を修理',move:'南の浅瀬を経由',fight:'敵と交戦'}[change.kind]:game.plan[0].label;
+      toast('再計画　'+desc);
+      explainRoute();
+      add('新しいプラン　'+game.plan.map(a=>a.label).join(' → '));
+    }
+    render();
+  }
+  const enemyHint=()=>game.enemies.length>=DeliveryEngine.maxEnemies?'上限の3体です　敵を押して撤去':'＋で追加　敵を押して撤去';
+  function selectTool(k){
+    if(pins.active)pins.finish();
+    hover=null;toast('');
+    if(tool===k){tool=null;render();return}
+    if(k==='bridge'||(k==='block'&&game.block)){intervene(k);return}
+    tool=k;toast(k==='enemy'?enemyHint():options[k][1]+'を道の「＋」から選択',true);
+    render();
+    if(world.getBoundingClientRect().top<0)world.scrollIntoView({block:'center',behavior:'smooth'});
+  }
+  function point(e){
+    const rect=world.getBoundingClientRect();
+    const x=(e.clientX-rect.left)*world.width/rect.width,y=(e.clientY-rect.top)*world.height/rect.height;
+    let best=null, dist=15;
+    for(const cell of map.tiles){
+      const d=Math.hypot(x-(16*(cell.x+8)+8),y-(16*(cell.y+4)+8));
+      if(d<dist){best=cell;dist=d}
+    }
+    return best;
+  }
+  world.addEventListener('pointermove',e=>{if(tool)hover=point(e)});
+  world.addEventListener('pointerleave',()=>{hover=null});
+  world.onclick=e=>{
+    if(!tool)return;
+    if(tool==='enemy'){
+      const rect=world.getBoundingClientRect();
+      const x=(e.clientX-rect.left)*48/rect.width-8.5,y=(e.clientY-rect.top)*28/rect.height-4.5;
+      const target=game.enemies.find(q=>Math.abs(q.x-x)<.5&&Math.abs(q.y-y)<.5);
+      if(target){intervene('remove',target.id);return}
+    }
+    const p=point(e);
+    if(p)intervene(tool,p.x,p.y);
+    else toast('道の「＋」を選んでください',true);
+  };
+  tools.forEach(btn=>btn.onclick=()=>selectTool(btn.dataset.tool));
+  for(const button of axisButtons)button.onclick=()=>{
+    blockAxis=button.dataset.axis;
+    for(const b of axisButtons)b.setAttribute('aria-pressed',String(b===button));
+    toast('3マスの中心を道の「＋」から選択',true);
+  };
+  for(const button of costModes)button.onclick=()=>{
+    if(mode===button.dataset.cost)return;
+    mode=button.dataset.cost;
+    reset(setup);
+  };
+  $('#compare').onclick=()=>CostComparison.open();
+  $('#weightsInfo').onclick=()=>dialog('cost');
+  $('#play').onclick=togglePlay;
+  $('#reset').onclick=()=>reset();
+  all('[data-speed]').forEach(btn=>btn.onclick=()=>{
+    rate=Number(btn.dataset.speed);
+    all('[data-speed]').forEach(b=>b.setAttribute('aria-pressed',String(btn===b)));
+  });
+  $('#route').onclick=()=>{pins.finish();showPath=!showPath;render();$('#route').setAttribute('aria-checked',String(showPath))};
+  $('#expand').onclick=()=>{
+    const zoom=document.body.classList.toggle('zoom'),btn=$('#expand');
+    btn.innerHTML=icon(zoom?'shrink':'expand');btn.title=zoom?'元の大きさに戻す':'マップを拡大';btn.setAttribute('aria-label',btn.title);
+  };
+  function dialog(mode){
+    all('#catalog .selected').forEach(el=>el.classList.remove('selected'));
+    $('#modalTitle').textContent={cost:'計画のルール',history:'行動ログ',catalog:'配達員の行動一覧（全22種）'}[mode];
+    $('#rules').hidden=mode!=='cost';
+    $('#catalog').hidden=mode!=='catalog';
+    $('#history').hidden=mode!=='history';
+    if(mode==='history')$('#history').replaceChildren(...log.map(logRow));
+    if(mode==='cost')CostComparison.showWeights(game);
+    modal.showModal();$('.dialogBody').scrollTop=0;
+  }
+  $('#actions').onclick=()=>dialog('catalog');
+  $('#logOpen').onclick=()=>dialog('history');
+  $('#dismiss').onclick=()=>modal.close();
+  modal.onclick=e=>{if(e.target===modal)modal.close()};
+  document.addEventListener('keydown',e=>{
+    if(dialogOpen())return;
+    if(e.repeat)return;
+    if(e.key==='Escape'){
+      if(tool)selectTool(tool);
+      else if(document.body.classList.contains('zoom'))$('#expand').click();
+    }else if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();togglePlay()}
+  });
+  let last=performance.now(),lastPaint=0;
+  function frame(t){
+    const dt=Math.min(.12,(t-last)/1000);last=t;
+    if(pins.active&&!dialogOpen()&&!document.hidden){
+      pins.tick(dt);
+      if(!pins.active)render();
+    }else if(playing()){
+      const current=game.plan[0],replans=game.replans,pursuing=game.pursuing;
+      const count=game.enemies.length;
+      pending+=dt*rate;
+      while(pending>=DeliveryEngine.tick){
+        game.update(DeliveryEngine.tick);
+        pending-=DeliveryEngine.tick;
+        if(game.replans!==replans){pending=0;break}
+      }
+      if(game.routeError&&running){
+        running=false;schedule=[];toast(game.routeError);render();
+      }
+      readEvents();
+      if(game.replans!==replans){
+        schedule=game.plan.slice();
+        if(game.fleeing)toast('荷物を持ったまま逃走！');
+        else if(game.unloading)toast('敵が接近！　荷物を置いて応戦');
+      }
+      if(current?.kind==='unload'&&game.fighting)toast('');
+      if(game.replans!==replans||game.plan[0]!==current||count!==game.enemies.length||game.status==='lost'||pursuing!==game.pursuing){
+        if(game.status==='lost'||game.delivered){running=false;toast('')}
+        render();
+      }else updateMeter();
+    }
+    if(!pins.active&&$('#status').textContent==='再計画中')render();
+    if(!dialogOpen()&&t-lastPaint>30){
+      map.draw(game,t/1000,{showPath,playing:playing(),tool,hover,blockAxis});lastPaint=t;
+    }
+    requestAnimationFrame(frame);
+  }
+  reset();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
