@@ -1,0 +1,26 @@
+.markers,.markers svg,.pinLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.markers{container-type:inline-size}
+.markers svg{stroke:#102033;stroke-width:2;fill:#fff;filter:drop-shadow(0 1px 1px #fff9)}
+.planPin{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;border:1.5px solid #e1efff;background:#19283f;color:white;box-shadow:0 1px 3px #081426aa;font:bold clamp(10px,1.72cqw,17px) "Segoe UI",sans-serif;pointer-events:auto}
+.planPin:active:not(:disabled){transform:translate(-50%,-50%) scale(.95)}
+.planPin.nextPin,.planPin.added{background:var(--cyan);border-color:#133443;color:#0d2e32}
+.planPin.linked,.planPin.moving,.planPin:hover:not(:disabled){background:var(--accent);border-color:#35280c;color:#221c13;z-index:1}
+.planPin.removed{background:#ab3733;z-index:1}
+.planPin.added{z-index:1}
+.planPin:disabled{pointer-events:none}
+.diffBar,.pinHint{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);max-width:98%;white-space:nowrap;background:#101928f5;border:1px solid #ffffff45;border-radius:9px;display:flex;align-items:center;padding:6px 10px;gap:12px;font-weight:700;color:#ffdc84;font-size:clamp(10px,1.9cqw,15px);z-index:3}
+.diffBar button{pointer-events:auto;background:#35445c;color:#fff;font-size:.9em;padding:4px 8px}
+#steps li{cursor:pointer}
+#steps li.linked,#steps li:hover,#steps li:focus-visible{background:#52432b;color:#ffdc84}
+#steps .linked .num{background:var(--accent);color:#211c17}
+#catalog .selected{background:#263f45;color:#a3ffe7}
+#catalog dt{scroll-margin-top:14px}
+.map:has(.diffBar:not([hidden])) #notice{display:none}
+.markers .oldRoute{stroke:#df4931;stroke-width:4;stroke-dasharray:7 5;fill:none;stroke-linecap:round}
+#steps.long li{height:35px}
+#steps li:focus-visible{outline:1px solid var(--cyan);outline-offset:-2px}
+.markers .origin{fill:#1823379e;stroke:white;stroke-dasharray:4 4}
+.markers .destination{fill:#ffce5440;stroke:#583505;stroke-dasharray:4 3}
+.markers .trail{stroke:#ffcf44;stroke-width:5;stroke-linecap:round;stroke-dasharray:3 7;filter:drop-shadow(0 1px 1px #241709)}
+.planPin.moving{box-shadow:0 0 0 3px #fff,0 0 0 6px #7747199c;z-index:2}
+@container (max-width:520px){.diffBar{white-space:normal;width:max-content;gap:5px;padding:3px 6px}}

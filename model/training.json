@@ -1,0 +1,136 @@
+{
+  "settings": {
+    "seed": 20261226,
+    "timeout": 120,
+    "updates": 180,
+    "batchSize": 12,
+    "samples": 4,
+    "validateEvery": 20,
+    "learningRate": 0.035,
+    "sigmaStart": 0.62,
+    "sigmaEnd": 0.16
+  },
+  "history": [
+    {
+      "update": 0,
+      "count": 600,
+      "wins": 478,
+      "total": 2321,
+      "avg": 3.868333333333333,
+      "reward": 0.2065,
+      "time": 45.29322617154812,
+      "contact": 1141,
+      "crossing": 580,
+      "edit": 600
+    },
+    {
+      "update": 20,
+      "count": 600,
+      "wins": 491,
+      "total": 2180,
+      "avg": 3.6333333333333333,
+      "reward": 0.2733333333,
+      "time": 45.349769796334016,
+      "contact": 1011,
+      "crossing": 569,
+      "edit": 600
+    },
+    {
+      "update": 40,
+      "count": 600,
+      "wins": 523,
+      "total": 2268,
+      "avg": 3.78,
+      "reward": 0.3653333333,
+      "time": 42.72325435946463,
+      "contact": 1121,
+      "crossing": 547,
+      "edit": 600
+    },
+    {
+      "update": 60,
+      "count": 600,
+      "wins": 519,
+      "total": 2254,
+      "avg": 3.756666666666667,
+      "reward": 0.3543333333,
+      "time": 42.76140670520231,
+      "contact": 1107,
+      "crossing": 547,
+      "edit": 600
+    },
+    {
+      "update": 80,
+      "count": 600,
+      "wins": 521,
+      "total": 2224,
+      "avg": 3.7066666666666666,
+      "reward": 0.366,
+      "time": 43.226640882917465,
+      "contact": 1077,
+      "crossing": 547,
+      "edit": 600
+    },
+    {
+      "update": 100,
+      "count": 600,
+      "wins": 522,
+      "total": 2212,
+      "avg": 3.6866666666666665,
+      "reward": 0.3713333333,
+      "time": 43.666546360153255,
+      "contact": 1065,
+      "crossing": 547,
+      "edit": 600
+    },
+    {
+      "update": 120,
+      "count": 600,
+      "wins": 515,
+      "total": 2234,
+      "avg": 3.723333333333333,
+      "reward": 0.3443333333,
+      "time": 43.24179648543689,
+      "contact": 1087,
+      "crossing": 547,
+      "edit": 600
+    },
+    {
+      "update": 140,
+      "count": 600,
+      "wins": 520,
+      "total": 2285,
+      "avg": 3.808333333333333,
+      "reward": 0.3525,
+      "time": 43.39926278846154,
+      "contact": 1138,
+      "crossing": 547,
+      "edit": 600
+    },
+    {
+      "update": 160,
+      "count": 600,
+      "wins": 506,
+      "total": 2182,
+      "avg": 3.6366666666666667,
+      "reward": 0.323,
+      "time": 44.61654377470356,
+      "contact": 1032,
+      "crossing": 550,
+      "edit": 600
+    },
+    {
+      "update": 180,
+      "count": 600,
+      "wins": 516,
+      "total": 2196,
+      "avg": 3.66,
+      "reward": 0.354,
+      "time": 44.15006468992248,
+      "contact": 1049,
+      "crossing": 547,
+      "edit": 600
+    }
+  ],
+  "update": 100
+}

@@ -3,32 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>リバー便 | GOAP 配送シミュレーター</title>
+<title>GOAP-sim</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="markers.css">
+<link rel="stylesheet" href="evaluation.css">
+<link rel="stylesheet" href="monitor.css">
 </head>
 <body>
 <header>
   <div class="wrap topbar">
-    <div class="brand"><canvas width="42" height="30" data-art="logo"></canvas><h1>リバー便</h1><span class="subtitle">GOAP 配送シミュレーター</span></div>
+    <div class="brand"><canvas width="42" height="30" data-art="logo"></canvas><h1>GOAP-sim</h1><span class="subtitle">GOAP 配送シミュレーター</span></div>
     <div class="toolbar">
-      <button class="iconBtn" id="sound" aria-label="効果音をオン" title="効果音をオン"><i data-i="mute"></i></button>
-      <button id="how"><i data-i="help"></i>遊び方</button>
+      <button id="actions"><i data-i="steps"></i>行動一覧</button>
     </div>
   </div>
 </header>
 <main class="wrap">
   <div class="left">
     <section id="scene" class="panel" aria-label="配送マップと再生操作">
+      <div class="costTools">
+        <span>コスト</span>
+        <div role="group" aria-label="コストの決め方">
+          <button data-cost="base" aria-pressed="true">標準 GOAP</button>
+          <button data-cost="initial" aria-pressed="false">学習前NN</button>
+          <button data-cost="learned" aria-pressed="false">学習済みNN</button>
+        </div>
+        <button id="weightsInfo">倍率<span>を見る</span></button>
+        <button id="compare"><i data-i="compare"></i>再計画を比較</button>
+      </div>
       <div class="map">
-        <canvas id="world" width="512" height="320" aria-label="配達員は左下から倉庫へ。中央の橋か南の浅瀬を渡り、右上の拠点に向かいます。"></canvas>
+        <canvas id="world" width="768" height="448" aria-label="配達員は左下から倉庫へ。中央の橋か南の浅瀬を渡り、右上の拠点に向かいます。"></canvas>
+        <div class="markers" id="pins"></div>
         <div class="hud"><span id="status">スタート前</span><span id="timer"><i data-i="clock"></i><time>00:00</time></span></div>
+        <div id="pack"><b>♥ <span id="hp">100</span></b><span id="item">空き 0/1</span></div>
         <button id="expand" class="iconBtn" title="マップを拡大" aria-label="マップを拡大"><i data-i="expand"></i></button>
         <span class="mapTag depot">倉庫</span>
         <span class="mapTag base">拠点</span>
         <span class="mapTag wood">木材</span>
         <span class="mapTag shallow">浅瀬</span>
+        <div id="blockAxis" role="group" aria-label="通行止めの向き" hidden>
+          <button data-axis="vertical" aria-pressed="true">↕ 縦3マス</button>
+          <button data-axis="horizontal" aria-pressed="false">↔ 横3マス</button>
+        </div>
         <div id="notice" role="status" hidden></div>
-        <div id="result" hidden><div><i data-i="check"></i>配送完了！</div><span></span></div>
+        <div id="result" hidden><div></div><span></span></div>
       </div>
       <div class="controls">
         <button id="play" class="primary"><i data-i="play"></i>スタート</button>
@@ -53,11 +71,12 @@
   </div>
   <aside>
     <section class="panel planner">
-      <div class="heading"><h2><i data-i="steps"></i>行動プラン</h2><div class="counter"><i data-i="refresh"></i>再計画 <strong id="changes">0</strong> 回</div></div>
+      <div class="heading"><h2><i data-i="steps"></i>行動プラン</h2><span class="counter">再計画 <strong id="changes">0</strong> 回</span></div>
       <div class="target"><i data-i="flag"></i><span>目標</span>物資を拠点に届ける</div>
       <div id="stepsWrap"><ol id="steps"></ol></div>
-      <div id="planFoot"><span>実行コスト<span id="planCount"></span><button id="costInfo" aria-label="コストの説明"><i data-i="info"></i></button></span><b id="cost"></b></div>
+      <div id="decision" hidden></div>
     </section>
+    <section id="livePolicy" class="panel policyView" hidden></section>
     <section class="panel events">
       <div class="heading"><h2><i data-i="terminal"></i>行動ログ</h2><button id="logOpen" class="iconBtn" aria-label="ログをすべて表示" title="ログをすべて表示"><i data-i="expand"></i></button></div>
       <div id="feed" role="log"></div>
@@ -67,25 +86,150 @@
 <dialog id="modal" aria-labelledby="modalTitle">
   <div class="heading"><h2 id="modalTitle"></h2><button class="iconBtn" id="dismiss" aria-label="閉じる"><i data-i="close"></i></button></div>
   <div class="dialogBody">
-    <section id="guide">
-      <h3>配達員の判断を観察しよう</h3>
-      <p>「スタート」を押すと、配達員が倉庫で物資を積み、川の向こうの拠点へ届けます。白い点線が予定経路です。</p>
-      <h3>途中で環境を変えてみよう</h3>
-      <p>橋を壊すと、配達員は木材で橋を修理するか、南の浅瀬へ回るかを判断します。開始直後とゲーム内の10秒ごろで比べてみましょう。</p>
-      <p>物資・通行止め・敵はボタンを選んでから道の「＋」に配置します。選択中は時間が止まります。同じボタンをもう一度押すと、選択のキャンセルや障害物の撤去ができます。</p>
-      <p>通れる道がなければ、配達員はその場で待ちます。通行止めを解除するか、橋を直して助けましょう。</p>
-    </section>
     <section id="rules">
-      <h3>GOAP の仕組みと実行コスト</h3>
+      <h3 id="weightTitle"></h3>
+      <dl id="weightList"></dl>
+      <p>敵付近の移動は敵から4マス以内で表示倍率、8マス以上離れると等倍で、その間は距離に応じて変化します。移動速度や射撃の間隔は同じです。</p>
+      <h3>GOAP の仕組みと標準コスト</h3>
       <p>目標は「物資を拠点に届ける」です。配達員は実行可能な行動の組み合わせを探索し、合計コストが最小の計画を選びます。環境を変えると、その時点からの計画を立て直します。</p>
-      <dl><dt>移動 1マス</dt><dd>1</dd><dt>物資を積む・届ける・木材を集める</dt><dd>各 2</dd><dt>橋を修理する（木材が必要）</dt><dd>3</dd><dt>敵を追い払う（危険度を含む）</dt><dd>16</dd></dl>
-      <p>実行コストは計画を立てたときの合計です。移動距離や危険度を比べるための値で、所要時間とは異なります。</p>
+      <dl><dt>移動 1マス</dt><dd>1</dd><dt>物資を積む・届ける・木材を集める</dt><dd>各 2</dd><dt>橋を修理する（木材が必要）</dt><dd>3</dd><dt>荷物を置く・拾い直す・木材を返す</dt><dd>各 1</dd><dt>浅瀬を渡る・敵1体と交戦</dt><dd>各 +9</dd><dt>致命傷のおそれがある交戦</dt><dd>+20</dd><dt>逃走開始</dt><dd>+7</dd><dt>敵の射程内の逃走（1体・1マス）</dt><dd>+0.95</dd></dl>
+    </section>
+    <section id="catalog">
+      <p>地図の番号は行動プランの順番です。移動は到着地点、それ以外は実行時の配達員の位置を示します。ここでの数値は標準コストです。NNを使うときは「倍率を見る」で調整値を確認できます。</p>
+      <h3>移動と渡河</h3>
+      <dl>
+        <dt>倉庫へ移動<br>物資へ移動</dt><dd>手ぶらで、倉庫または移動された物資の上下左右のマスまで歩く。</dd>
+        <dt>拠点へ移動</dt><dd>物資を持って、東の拠点まで歩く。</dd>
+        <dt>仮置き場へ移動</dt><dd>橋が壊れたら、物資を置ける西岸の分岐へ向かう。</dd>
+        <dt>木材置き場へ移動</dt><dd>木材を集めるか返すため、置き場の隣まで歩く。</dd>
+        <dt>橋へ移動</dt><dd>木材を持って壊れた橋の端へ向かう。</dd>
+        <dt>橋を渡る<br>浅瀬を渡る</dt><dd>橋が使えれば中央を通れる。南の浅瀬は常に渡れるが、コストが9増える。</dd>
+        <dt>敵に接近</dt><dd>予定経路上で、敵が自分の射程に入る地点まで進む。実際の遭遇時に再計画する。</dd>
+      </dl>
+      <h3>荷物と修理</h3>
+      <dl>
+        <dt>物資を積む</dt><dd>手ぶらで隣にある物資を拾う。仮置きした物資もこの行動で積む。コスト2。</dd>
+        <dt>物資を届ける</dt><dd>拠点で物資を降ろして配送完了。コスト2。</dd>
+        <dt>物資を仮置き</dt><dd>橋の修理に備えて物資を道端に置き、手を空ける。コスト1。</dd>
+        <dt>木材を集める</dt><dd>橋が壊れていて手ぶらなら、置き場の隣で木材を拾う。コスト2。</dd>
+        <dt>橋を修理する</dt><dd>橋の端で木材を消費し、橋を通行可能にする。コスト3。</dd>
+        <dt>木材を返す</dt><dd>不要になった木材を置き場に返し、手を空ける。コスト1。</dd>
+      </dl>
+      <h3>交戦と逃走</h3>
+      <dl>
+        <dt>物資を置く<br>木材を置く</dt><dd>荷物を持って戦うときは、先に1秒かけて空きマスに置く。コスト1。</dd>
+        <dt>敵と交戦</dt><dd>手ぶらで射程4マス内の敵に自動射撃する。残りHPが低い敵を優先し、同じなら近い敵を狙う。1発15ダメージ。コストは1体9、致命傷のおそれがあればさらに20。</dd>
+        <dt>物資を拾い直す<br>木材を拾い直す</dt><dd>交戦後、置いた荷物を1秒かけて回収し、配送や修理を再開する。コスト1。</dd>
+        <dt>物資を持って逃走<br>木材を持って逃走</dt><dd>荷物を持ったまま毎秒4マスで走る。通常の移動に加えて開始時に7、敵の射程内では1体・1マスにつき0.95のコストがかかる。</dd>
+      </dl>
+      <h3>実行中のルール</h3>
+      <p>歩く速さは毎秒1.45マス。地面の荷物や通行止めは通れません。敵が接近したり、道や物資の位置が変わったりすると計画を立て直します。経路がなければ待機します。</p>
+      <p>荷物を運んでいる間と荷下ろし中は撃てません。</p>
     </section>
     <section id="history"></section>
   </div>
 </dialog>
+<dialog id="evaluation" aria-labelledby="evalTitle">
+  <div class="heading">
+    <h2 id="evalTitle"><i data-i="compare"></i>ランダムな介入と再計画</h2>
+    <button class="iconBtn" id="evalClose" aria-label="閉じる"><i data-i="close"></i></button>
+  </div>
+  <div class="dialogBody">
+    <section class="statistics">
+      <div class="headline">
+        <div id="sampleCount"></div>
+        <div class="numbers"><b id="baseMean"></b> → <b id="rlMean"></b><span>回</span></div>
+        <strong id="difference"></strong>
+      </div>
+      <div class="scorecard">
+        <table>
+          <thead><tr><th>方式</th><th>再計画合計</th><th>平均</th><th>配送成功</th><th>平均報酬</th></tr></thead>
+          <tbody id="scoreRows"></tbody>
+        </table>
+        <small>配送失敗も含めて集計。成功で＋1、失敗で−1、再計画のたびに−0.1。</small>
+      </div>
+    </section>
+    <p>学習前NNは重みとバイアスがすべて0で、出力は全項目が1倍です。標準 GOAP と1,000回すべてで結果が一致しました。</p>
+    <p id="pairedResults"></p>
+    <div class="trialTools">
+      <section class="trialTitle">
+        <strong id="exampleTitle"></strong>
+        <span id="setupLabel"></span>
+      </section>
+      <div>
+        <button id="playBoth" class="primary">同時再生 4×</button>
+        <button id="endBoth">結果まで</button>
+        <button id="resetBoth" title="先頭へ" aria-label="先頭へ"><i data-i="reset"></i></button>
+      </div>
+    </div>
+    <div class="runs">
+      <section id="run0" class="trialPane">
+        <div><strong>標準 GOAP</strong><span class="now"></span><b class="numReplans"></b></div>
+        <section class="previewMap"><canvas width="768" height="448" aria-label="標準 GOAP"></canvas><div class="markers"></div></section>
+        <div class="breakdown"></div>
+      </section>
+      <section id="run1" class="trialPane">
+        <div><button id="initialCount" title="学習前NNの推論履歴を開く"></button><span class="now"></span><b class="numReplans"></b></div>
+        <section class="previewMap"><canvas width="768" height="448" aria-label="学習前NN"></canvas><div class="markers"></div></section>
+        <div class="breakdown"></div>
+      </section>
+      <section id="run2" class="trialPane">
+        <div><button id="trialCount" title="推論履歴を開く"></button><span class="now"></span><b class="numReplans"></b></div>
+        <section class="previewMap"><canvas width="768" height="448" aria-label="学習済みNN"></canvas><div class="markers"></div></section>
+        <div class="breakdown"></div>
+      </section>
+    </div>
+    <p id="trialDifference"></p>
+    <section id="trialPolicy" class="policyView"></section>
+    <details>
+      <summary>再計画の内訳とテスト条件</summary>
+      <table>
+        <thead><tr><th>方式</th><th>敵への対応</th><th>渡河の確定</th><th>介入</th><th>成功時の平均時間</th></tr></thead>
+        <tbody id="reasons"></tbody>
+      </table>
+      <p id="methodInfo"></p>
+      <table>
+        <thead><tr><th>介入の種類</th><th>再計画の合計</th><th>配送成功</th></tr></thead>
+        <tbody id="byIntervention"></tbody>
+      </table>
+      <small>各列は標準 GOAP → 学習前NN → 学習済みNN の順です。</small>
+      <p>初回の計画を除き、ゲーム画面と同じカウンターで集計します。学習済みNNは計画時の状況に応じて倍率を変えます。3方式とも行動と経路は GOAP が選びます。</p>
+    </details>
+    <details>
+      <summary>REINFORCE による学習と検証結果</summary>
+      <p>累積報酬は配送成功で＋1、失敗で−1とし、再計画1回ごとに0.1を引きます。例えば再計画が4回で成功すると＋0.6です。テストでは必ず1回介入するため、上限は＋0.9です。</p>
+      <p>入力は敵の数、HP、積荷の有無、橋の状態、配達員・橋・浅瀬それぞれへの敵の近さ、通行止めの有無と向きです。線形層1つで5種類のコスト倍率の対数を表す正規分布の平均を計算します。</p>
+      <p>Python での学習中は計画のたびにこの分布から値を抽選し、検証・テスト・ゲームでは平均値を使います。</p>
+      <p id="rewards"></p>
+      <p id="fitting"></p>
+      <table>
+        <thead><tr><th>更新回数</th><th>平均報酬</th><th>平均再計画</th><th>配送成功</th></tr></thead>
+        <tbody id="validationRows"></tbody>
+      </table>
+    </details>
+  </div>
+</dialog>
+<dialog id="policyHistory" aria-labelledby="traceTitle">
+  <div class="heading">
+    <h2 id="traceTitle">NNの推論履歴</h2>
+    <button class="iconBtn" id="closeTrace" aria-label="閉じる"><i data-i="close"></i></button>
+  </div>
+  <div class="dialogBody">
+    <nav aria-label="推論を選択" id="traceSteps"></nav>
+    <section class="policyView" id="traceDetail"></section>
+    <p>初回の計画と再計画のたびに9つの値をモデルに渡します。条件は成立すると1、その他は0です。敵の近さは距離0で1、12マス以上で0です。</p>
+    <p>GOAP は出力された倍率を使い、行動と経路を選びます。倍率が高いほどそのコストが増え、選ばれにくくなります。次の計画まで倍率は固定です。</p>
+    <p>棒の中心は標準の1倍です。左ほど低く、右ほど高くなります。棒の長さは対数目盛で、0.5倍と2倍が同じ長さです。敵付近の移動は4マス以内で表示倍率を使い、8マスで1倍に戻ります。</p>
+  </div>
+</dialog>
 <script src="engine.js"></script>
+<script src="observation.js"></script>
+<script src="model/browser-data.js"></script>
+<script src="inference.js"></script>
+<script src="monitor.js"></script>
 <script src="landscape.js"></script>
+<script src="markers.js"></script>
+<script src="evaluation.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

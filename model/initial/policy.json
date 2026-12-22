@@ -1,0 +1,186 @@
+{
+  "irVersion": "9",
+  "graph": {
+    "node": [
+      {
+        "input": [
+          "state",
+          "W",
+          "b"
+        ],
+        "output": [
+          "mean"
+        ],
+        "opType": "Gemm"
+      },
+      {
+        "input": [
+          "mean",
+          "minimum",
+          "maximum"
+        ],
+        "output": [
+          "bounded"
+        ],
+        "opType": "Clip"
+      },
+      {
+        "input": [
+          "bounded"
+        ],
+        "output": [
+          "positive"
+        ],
+        "opType": "Exp"
+      },
+      {
+        "input": [
+          "positive"
+        ],
+        "output": [
+          "weights"
+        ],
+        "opType": "Cast",
+        "attribute": [
+          {
+            "name": "to",
+            "i": "1",
+            "type": "INT"
+          }
+        ]
+      }
+    ],
+    "name": "DeliveryCosts",
+    "initializer": [
+      {
+        "dims": [
+          "9",
+          "5"
+        ],
+        "dataType": 11,
+        "name": "W",
+        "doubleData": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "dims": [
+          "5"
+        ],
+        "dataType": 11,
+        "name": "b",
+        "doubleData": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "dataType": 11,
+        "name": "minimum",
+        "doubleData": [
+          -2.0
+        ]
+      },
+      {
+        "dataType": 11,
+        "name": "maximum",
+        "doubleData": [
+          2.0
+        ]
+      }
+    ],
+    "input": [
+      {
+        "name": "state",
+        "type": {
+          "tensorType": {
+            "elemType": 11,
+            "shape": {
+              "dim": [
+                {
+                  "dimValue": "1"
+                },
+                {
+                  "dimValue": "9"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "output": [
+      {
+        "name": "weights",
+        "type": {
+          "tensorType": {
+            "elemType": 1,
+            "shape": {
+              "dim": [
+                {
+                  "dimValue": "1"
+                },
+                {
+                  "dimValue": "5"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "opsetImport": [
+    {
+      "domain": "",
+      "version": "13"
+    }
+  ]
+}

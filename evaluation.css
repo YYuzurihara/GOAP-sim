@@ -1,0 +1,128 @@
+.costTools,.costTools>div,.trialTools,.trialTools>div,.trialPane>div,.numbers{display:flex;align-items:center;gap:10px}
+.costTools{padding:10px 16px;color:var(--muted);font-size:14px;font-weight:600}
+.costTools>div{padding:3px;background:#101824;border-radius:9px;gap:2px}
+.costTools button{padding:6px 10px;font-size:14px;line-height:21px;border-radius:7px}
+.costTools [aria-pressed=true]{background:#284951;color:#8cf7da;border-color:#3c686c;opacity:1}
+#weightsInfo{margin-left:auto;font-size:13px;padding-inline:5px}
+#compare{color:#8af0d4;border-color:#3a6868;background:#1e3940}
+#compare:hover{background:#255253}
+#evaluation{width:min(1080px,97vw);max-width:97vw;max-height:96dvh}
+#evaluation .heading{padding:8px 16px 8px 22px}
+#evaluation .dialogBody{padding:16px 20px}
+.statistics{display:grid;grid-template-columns:1fr 2fr;gap:24px;align-items:center}
+.headline{font-size:14px;color:#c5d6e8}
+.numbers{margin:6px 0;font-size:24px;color:#839ab1}
+.numbers span{font-size:13px;align-self:end;margin-bottom:4px;color:#adbed1}
+.numbers b{font:700 34px/1.3 "Segoe UI",sans-serif}
+#baseMean,#run0 strong{color:var(--accent)}
+#rlMean,#evaluation .highlight{color:var(--cyan)}
+#difference{display:inline-block;color:var(--cyan);border-radius:6px;background:#1f4142;padding:3px 9px}
+#evaluation table{border-collapse:collapse;width:100%;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+#evaluation th,#evaluation td{padding:4px 8px;border-bottom:1px solid var(--line)}
+#evaluation tr>*:first-child{text-align:left;font-weight:bold}
+#evaluation th,#evaluation small{font-size:12px;color:#adc0d6;font-weight:500}
+#evaluation .highlight{background:#20373e}
+#evaluation small{display:block;margin-top:5px}
+#evaluation p{font-size:14px;line-height:1.7;color:#cedbee;margin:11px 0}
+.trialTools{flex-wrap:wrap;border-top:1px solid var(--line);padding:12px 0}
+.trialTitle{display:grid;gap:2px}
+.trialTitle strong{font-size:15px}
+#setupLabel{font-size:13px;color:var(--muted)}
+.trialTools>div{margin-left:auto;gap:7px}
+.trialTools button{font-size:14px;min-width:0;height:36px;padding:0 14px}
+.trialTools button:not(.primary){border-color:#3d4b61;background:var(--button)}
+.trialTools button:not(.primary):hover{background:#394862}
+.trialTools button.primary{min-width:120px}
+#resetBoth{padding:0;width:38px}
+.runs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.trialPane{overflow:hidden;border-radius:11px;background:#101a28;border:1px solid #374256}
+.trialPane>div{padding:6px 12px;font-size:14px;min-height:41px}
+.numReplans{margin-left:auto;white-space:nowrap}
+.now{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.now.failed{color:#ff8977}
+.trialPane canvas{display:block;width:100%;height:auto}
+.previewMap{position:relative}
+.trialPane .breakdown{color:#bbcde2;font-size:13px;font-variant-numeric:tabular-nums;min-height:34px}
+#evaluation details{border-top:1px solid var(--line);padding-top:10px}
+#evaluation summary{color:#b8cce6;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:9px}
+@media(max-width:995px){
+ .costTools{gap:4px;padding:7px 9px}
+ .costTools>span{display:none}
+ .costTools button{padding-inline:7px;font-size:13px}
+ #compare svg{display:none}
+ .runs,.statistics{gap:10px}
+ .trialPane>div{padding:5px 7px;font-size:13px}
+ .trialPane .breakdown,.now{font-size:12px}
+ #evaluation .dialogBody{padding:12px}
+ #evaluation td,#evaluation th{font-size:12px;padding:4px}
+}
+@media(max-width:760px){
+ .statistics{grid-template-columns:minmax(0,1fr)}
+ .headline{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+ .numbers{margin:0;font-size:16px;gap:6px}
+ .numbers b{font-size:24px}
+ #sampleCount{font-size:12px}
+ .trialPane>div{flex-wrap:wrap;gap:4px;height:58px}
+ .trialPane .now{order:3;width:100%}
+ .trialPane .breakdown{height:auto;font-size:11px}
+ #evaluation p{font-size:13px}
+ .trialTools{gap:8px}
+}
+@media(max-width:600px){
+ .costTools{flex-wrap:wrap}
+ #weightsInfo span{display:none}
+ #weightsInfo{font-size:12px}
+ #evaluation .heading{padding:5px 8px 5px 12px}
+ #evaluation .dialogBody{padding:10px}
+ #sampleCount{width:100%}
+ #evaluation td,#evaluation th{font-size:11px;padding:4px 2px}
+ #evaluation td:first-child,#evaluation th:first-child{max-width:95px}
+ #evaluation small,#setupLabel{font-size:11px}
+ .headline{gap:3px 14px}
+ #difference{font-size:12px}
+ .trialTools{padding:8px 0;gap:6px}
+ .trialTitle strong{font-size:13px}
+ .trialTools>div{width:100%}
+ .trialTools button{font-size:13px;height:32px}
+ .trialTools button.primary{flex:1}
+ .runs{grid-template-columns:minmax(0,1fr)}
+ .trialPane{display:grid;grid-template-columns:54% 1fr;grid-template-rows:auto auto}
+ .previewMap{grid-area:1/1/3/2;align-self:center}
+ .trialPane>div{font-size:11px;padding:3px 5px;height:auto;min-height:0}
+ .trialPane .breakdown{border-top:1px solid var(--line);font-size:10px}
+ .numReplans{margin-left:0;color:var(--accent)}
+ .trialPane .now{font-size:10px}
+ .previewMap .planPin{font-size:7px;border-width:1px}
+ .previewMap .diffBar,.previewMap .pinHint{font-size:8px;gap:3px;padding:1px 3px}
+ .previewMap .diffBar button{padding:1px}
+}
+@media(max-width:400px){
+ .costTools button{padding-inline:4px;font-size:11px}
+ .costTools{gap:2px;padding-inline:5px}
+}
+
+#initialCount{background:#243851;border-color:#436389;color:#b7d5ff}
+#initialCount,#trialCount{font-size:12px;padding:2px 5px}
+@media(min-width:601px){
+ .trialPane>div:first-child{flex-wrap:wrap;height:auto;gap:2px 6px;font-size:13px;padding:6px 8px}
+ .trialPane .now{order:3;width:100%;font-size:12px}
+ .trialPane .breakdown{height:auto;font-size:11px;padding:5px 8px}
+}
+@media(max-width:760px){
+ .trialPane>div:first-child{flex-wrap:wrap}
+ .trialPane .numReplans{margin-left:0;font-size:11px}
+}
+@media(max-width:600px){
+ #initialCount,#trialCount{font-size:10px}
+ .costTools{flex-wrap:wrap}
+ .costTools>div{justify-content:space-between}
+ .costTools button{font-size:12px;padding-inline:5px}
+ #weightsInfo{margin-left:auto}
+}
+@media(max-width:430px){
+ .costTools>div{width:100%}
+ .costTools>div button{flex:1}
+ #weightsInfo{margin-left:0}
+ #weightsInfo span{display:inline}
+ #compare{margin-left:auto}
+}
